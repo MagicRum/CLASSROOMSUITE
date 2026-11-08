@@ -11,12 +11,8 @@ class Login
 {
     public function index()
     {
-        $from = input('get.from', '');
-        $from = $from === 'oj' ? 'oj' : '';
-        if (!empty($_SESSION['student_id'])) {
-            return redirect($from === 'oj' ? '/oj' : '/student/draw');
-        }
-        return view('student/login/index', ['from' => $from]);
+        // 登录统一在门户首页
+        return redirect('/');
     }
 
     /**
@@ -51,12 +47,12 @@ class Login
             'class_id'   => $student->class_id,
         ];
 
-        return json(['code' => 1, 'msg' => '登录成功', 'url' => $from === 'oj' ? '/oj' : '/student/draw']);
+        return json(['code' => 1, 'msg' => '登录成功', 'url' => $from === 'oj' ? '/oj' : '/']);
     }
 
     public function logout()
     {
         unset($_SESSION['student_id'], $_SESSION['student_user']);
-        return redirect('/student/login');
+        return redirect('/');
     }
 }

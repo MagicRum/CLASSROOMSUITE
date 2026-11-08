@@ -41,7 +41,7 @@
         <table class="table table-hover mb-0 align-middle">
             <thead>
                 <tr>
-                    <th width="70">ID</th>
+                    <th width="70">序号</th>
                     <th>题目</th>
                     <th width="110">语言</th>
                     <th width="120">状态</th>
@@ -52,12 +52,12 @@
                 </tr>
             </thead>
             <tbody>
-                {volist name="list" id="item"}
+                {volist name="list" id="item" key="k"}
                 <tr>
-                    <td>{$item.id}</td>
+                    <td>{$seqBase + $k}</td>
                     <td>
                         <a href="/oj/problem?id={$item.problem_id}" class="text-decoration-none">
-                            {if isset($problemMap[$item['problem_id']])}{$problemMap[$item['problem_id']]}{else /}题目 #{$item.problem_id}{/if}
+                            {if isset($problemMap[$item['problem_id']])}{$problemMap[$item['problem_id']]}{else /}题目{/if}
                         </a>
                     </td>
                     <td class="text-muted small">{if isset($languageMap[$item['language']])}{$languageMap[$item['language']]['name']}{else /}{$item.language}{/if}</td>

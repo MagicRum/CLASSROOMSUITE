@@ -1,0 +1,165 @@
+{extend name="admin/layout/index" /}
+{block name="title"}账号管理{/block}
+{block name="content"}
+<h4 class="mb-3"><i class="bi bi-person-gear"></i> 账号管理</h4>
+
+<div class="card mb-3">
+    <div class="card-header"><strong><i class="bi bi-person-plus"></i> 新增教师账号</strong></div>
+    <div class="card-body">
+        <div class="row g-2">
+            <div class="col-md-3">
+                <input type="text" class="form-control" id="newUsername" placeholder="登录账号（字母/数字/下划线）">
+            </div>
+            <div class="col-md-3">
+                <input type="text" class="form-control" id="newRealName" placeholder="教师姓名">
+            </div>
+            <div class="col-md-3">
+                <input type="text" class="form-control" id="newPassword" placeholder="初始密码（至少 6 位）">
+            </div>
+            <div class="col-md-3">
+                <button type="button" class="btn btn-primary w-100" id="btnCreateAccount"><i class="bi bi-check2"></i> 创建账号</button>
+            </div>
+        </div>
+        <div class="form-text mt-2">新建的账号为「普通教师」，只能查看报名详情，可自行修改密码。</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><strong><i class="bi bi-people"></i> 后台账号</strong></div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+            <tr><th style="width:60px;">ID</th><th>账号</th><th>姓名</th><th>身份</th><th style="width:180px;">操作</th></tr>
+            </thead>
+            <tbody>
+            {volist name="list" id="a"}
+            <tr>
+                <td>{$a.id}</td>
+                <td>{$a.username}</td>
+                <td>{$a.real_name}</td>
+                <td>
+                    {if $a.role == 'teacher'}
+                    <span class="badge bg-secondary">普通教师</span>
+                    {else /}
+                    <span class="badge bg-primary">超级管理员</span>
+                    {/if}
+                </td>
+                <td>
+                    {if $a.role == 'teacher'}
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-reset"
+                            data-id="{$a.id}" data-name="{$a.real_name}" data-user="{$a.username}">重置密码</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-delete"
+                            data-id="{$a.id}" data-name="{$a.real_name}">删除</button>
+                    {else /}
+                    <span class="small text-muted">—</span>
+                    {/if}
+                </td>
+            </tr>
+            {/volist}
+            {if count($list) == 0}
+            <tr><td colspan="5" class="text-center text-muted py-4">暂无账号</td></tr>
+            {/if}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="resetModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">重置密码</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3 small text-muted" id="resetInfo"></p>
+                <label class="form-label">新密码</label>
+                <input type="text" class="form-control" id="resetPassword" placeholder="至少 6 位">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="btnResetSave">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="js"}
+<script>
+var resetModalEl = document.getElementById('resetModal');
+var resetModal = bootstrap.Modal.getOrCreateInstance(resetModalEl);
+var resetId = 0;
+
+function postJson(url, body) {
+    var params = new URLSearchParams();
+    Object.keys(body).forEach(function (k) { params.append(k, body[k]); });
+    return fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+        body: params.toString()
+    }).then(function (r) { return r.json(); });
+}
+
+document.getElementById('btnCreateAccount').addEventListener('click', function () {
+    var btn = this;
+    var body = {
+        username: document.getElementById('newUsername').value.trim(),
+        real_name: document.getElementById('newRealName').value.trim(),
+        password: document.getElementById('newPassword').value
+    };
+    if (!body.username || !body.real_name || !body.password) {
+        showAlert('请完整填写账号、姓名和密码', 'danger');
+        return;
+    }
+    btn.disabled = true;
+    postJson('/admin/account/save', body).then(function (d) {
+        showAlert(d.msg, d.code === 1 ? 'success' : 'danger');
+        if (d.code === 1) {
+            setTimeout(function () { location.reload(); }, 800);
+        }
+    }).catch(function () {
+        showAlert('网络错误，请稍后重试', 'danger');
+    }).finally(function () { btn.disabled = false; });
+});
+
+document.querySelectorAll('.btn-reset').forEach(function (b) {
+    b.addEventListener('click', function () {
+        resetId = this.dataset.id;
+        document.getElementById('resetInfo').textContent = '账号：' + this.dataset.user + '（' + this.dataset.name + '）';
+        document.getElementById('resetPassword').value = '';
+        resetModal.show();
+    });
+});
+
+document.getElementById('btnResetSave').addEventListener('click', function () {
+    var pwd = document.getElementById('resetPassword').value;
+    if (pwd.length < 6) {
+        showAlert('新密码至少 6 位', 'danger');
+        return;
+    }
+    postJson('/admin/account/reset', {id: resetId, password: pwd}).then(function (d) {
+        showAlert(d.msg, d.code === 1 ? 'success' : 'danger');
+        if (d.code === 1) {
+            resetModal.hide();
+        }
+    }).catch(function () {
+        showAlert('网络错误，请稍后重试', 'danger');
+    });
+});
+
+document.querySelectorAll('.btn-delete').forEach(function (b) {
+    b.addEventListener('click', function () {
+        if (!confirm('确定删除教师账号「' + this.dataset.name + '」？')) return;
+        var id = this.dataset.id;
+        postJson('/admin/account/delete', {id: id}).then(function (d) {
+            showAlert(d.msg, d.code === 1 ? 'success' : 'danger');
+            if (d.code === 1) {
+                setTimeout(function () { location.reload(); }, 800);
+            }
+        }).catch(function () {
+            showAlert('网络错误，请稍后重试', 'danger');
+        });
+    });
+});
+</script>
+{/block}

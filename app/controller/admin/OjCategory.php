@@ -60,6 +60,7 @@ class OjCategory extends Base
             Db::name('oj_categories')->where('id', $id)->update($data);
             return $this->success('修改成功');
         }
+        $data['id'] = next_free_id('oj_categories');
         Db::name('oj_categories')->insert($data);
         return $this->success('添加成功');
     }

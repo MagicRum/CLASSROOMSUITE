@@ -9,6 +9,7 @@ use app\model\Classes;
 use app\model\Student;
 use app\model\Group as GroupModel;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use think\facade\Db;
 
 class Group extends Base
 {
@@ -63,19 +64,27 @@ class Group extends Base
         $studentIds = array_column($students->toArray(), 'id');
         shuffle($studentIds);
 
-        // 2. 清空该班级原有分组
-        GroupModel::where('class_id', $classId)->delete();
-        Student::where('class_id', $classId)->update(['group_id' => 0]);
+        // 2. 清空该班级原有分组（事务内完成，避免中途失败留下半套分组）
+        Db::startTrans();
+        try {
+            GroupModel::where('class_id', $classId)->delete();
+            Student::where('class_id', $classId)->update(['group_id' => 0]);
 
-        // 3. 切片分配
-        $groups = array_chunk($studentIds, (int) ceil($total / $groupCount));
+            // 3. 切片分配
+            $groups = array_chunk($studentIds, (int) ceil($total / $groupCount));
 
-        foreach ($groups as $idx => $ids) {
-            $group = GroupModel::create([
-                'class_id' => $classId,
-                'group_name' => "第" . ($idx + 1) . "组",
-            ]);
-            Student::whereIn('id', $ids)->update(['group_id' => $group->id]);
+            foreach ($groups as $idx => $ids) {
+                $group = GroupModel::create([
+                    'id' => next_free_id('groups'),
+                    'class_id' => $classId,
+                    'group_name' => "第" . ($idx + 1) . "组",
+                ]);
+                Student::whereIn('id', $ids)->update(['group_id' => $group->id]);
+            }
+            Db::commit();
+        } catch (\Throwable $e) {
+            Db::rollback();
+            return $this->error('分组失败，请刷新后重试');
         }
 
         return $this->success("分组完成，共分" . count($groups) . "组", null, '/admin/group?class_id=' . $classId);
@@ -91,6 +100,7 @@ class Group extends Base
         if (!$classId || !$groupName) return $this->error('参数不完整');
 
         GroupModel::create([
+            'id' => next_free_id('groups'),
             'class_id' => $classId,
             'group_name' => $groupName,
         ]);

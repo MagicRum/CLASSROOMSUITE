@@ -68,6 +68,46 @@
     }
     .top-link:hover { color: #fff; border-color: rgba(168,85,247,.55); }
     .top-links { display: flex; align-items: center; gap: 8px; flex: none; }
+    .auth-trigger { cursor: pointer; font-family: inherit; background: transparent; }
+
+    /* ===== 右上角用户菜单 ===== */
+    .user-menu { position: relative; flex: none; }
+    .user-chip {
+        appearance: none; display: inline-flex; align-items: center; gap: 7px;
+        background: rgba(168,85,247,.12); border: 1px solid rgba(168,85,247,.42);
+        color: #fff; border-radius: 20px; padding: 4px 12px 4px 5px;
+        font-size: 13px; font-family: inherit; line-height: 1.2; cursor: pointer;
+        transition: background .18s ease, border-color .18s ease;
+    }
+    .user-chip:hover { background: rgba(168,85,247,.22); border-color: rgba(168,85,247,.7); }
+    .uc-avatar {
+        width: 24px; height: 24px; flex: none;
+        display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 50%; background: #A855F7; color: #fff; font-size: 12px;
+    }
+    .uc-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .uc-arrow { font-size: 11px; color: rgba(255,255,255,.6); transition: transform .18s ease; }
+    .user-menu.open .uc-arrow { transform: rotate(180deg); }
+    .user-drop {
+        position: absolute; right: 0; top: calc(100% + 8px); min-width: 208px;
+        display: none; padding: 6px; z-index: 10001;
+        background: #1B1B20; border: 1px solid rgba(255,255,255,.14);
+        border-radius: 12px; box-shadow: 0 18px 44px rgba(0,0,0,.5);
+    }
+    .user-menu.open .user-drop { display: block; }
+    .user-drop-head {
+        margin-bottom: 4px; padding: 9px 10px;
+        font-size: 11.5px; line-height: 1.5; color: rgba(255,255,255,.5);
+        border-bottom: 1px solid rgba(255,255,255,.08); word-break: break-all;
+    }
+    .user-drop a {
+        display: flex; align-items: center; gap: 8px;
+        padding: 9px 10px; border-radius: 8px;
+        font-size: 13px; color: rgba(255,255,255,.82); text-decoration: none;
+    }
+    .user-drop a:hover { background: rgba(168,85,247,.16); color: #fff; }
+    .user-drop a i { font-size: 14px; color: rgba(255,255,255,.5); }
+    .user-drop a:hover i { color: #C084FC; }
 
     .hero { margin-bottom: 38px; animation: fadeUp .5s ease both; }
     .hero h1 {
@@ -146,6 +186,208 @@
         .hero h1 { font-size: 27px; }
         .system-grid { grid-template-columns: 1fr; }
     }
+
+    /* ===== 首页公告 ===== */
+    .notice-board {
+        margin-bottom: 34px;
+        border: 1px solid rgba(255,255,255,.1);
+        border-radius: 14px;
+        background: #17171B;
+        overflow: hidden;
+        animation: fadeUp .5s ease both;
+    }
+    .nb-head {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; flex-wrap: wrap;
+        padding: 15px 20px;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .nb-title {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 15px; font-weight: 600; letter-spacing: 1px; color: #fff;
+    }
+    .nb-title i { color: #C084FC; font-size: 16px; }
+    .nb-list { max-height: 330px; overflow: auto; }
+    .nb-item { padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .nb-item:last-child { border-bottom: none; }
+    .nb-item.is-off { background: rgba(255,255,255,.015); }
+    .nb-item-head {
+        display: flex; align-items: baseline; justify-content: space-between;
+        gap: 10px; flex-wrap: wrap;
+    }
+    .nb-item-title {
+        margin: 0; font-size: 15px; font-weight: 600;
+        letter-spacing: .5px; color: #fff; line-height: 1.5;
+    }
+    .nb-item.is-off .nb-item-title { color: rgba(255,255,255,.6); }
+    .nb-item-meta {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        font-size: 12px; color: rgba(255,255,255,.5); letter-spacing: .5px;
+    }
+    .nb-pill {
+        font-size: 11px; padding: 2px 8px; border-radius: 20px;
+        border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.55);
+    }
+    .nb-item-body {
+        margin-top: 8px; font-size: 13.5px; line-height: 1.8;
+        color: rgba(255,255,255,.78); word-break: break-word; overflow-x: auto;
+    }
+    .nb-item-body p { margin: 0 0 8px; }
+    .nb-item-body p:last-child { margin-bottom: 0; }
+    .nb-item-body a { color: #C084FC; }
+    .nb-item-body img { max-width: 100%; height: auto; border-radius: 8px; }
+    .nb-item-body ul, .nb-item-body ol { padding-left: 22px; margin: 6px 0; }
+    .nb-item-ops { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .nb-empty { padding: 28px 20px; text-align: center; font-size: 13px; color: rgba(255,255,255,.45); }
+
+    .nb-btn {
+        appearance: none; border: 1px solid rgba(255,255,255,.16);
+        background: transparent; color: rgba(255,255,255,.82);
+        border-radius: 8px; padding: 7px 13px;
+        font-size: 12.5px; line-height: 1.2; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 5px;
+        transition: color .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .nb-btn:hover { color: #fff; border-color: #A855F7; }
+    .nb-btn.primary { background: #A855F7; border-color: #A855F7; color: #fff; }
+    .nb-btn.primary:hover { background: #C084FC; border-color: #C084FC; }
+    .nb-btn.danger:hover { border-color: #F87171; color: #FCA5A5; }
+
+    .nb-modal {
+        position: fixed; inset: 0; z-index: 9999; display: none;
+        align-items: center; justify-content: center;
+        background: rgba(0,0,0,.62); padding: 20px;
+    }
+    .nb-modal.open { display: flex; }
+    .nb-dialog {
+        width: min(700px, 100%); max-height: 90vh; overflow: auto;
+        background: #1B1B20; border: 1px solid rgba(255,255,255,.14);
+        border-radius: 14px; box-shadow: 0 24px 70px rgba(0,0,0,.55);
+    }
+    .nb-dialog-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,.09);
+        font-size: 15px; font-weight: 600; letter-spacing: 1px; color: #fff;
+    }
+    .nb-close {
+        appearance: none; border: none; background: transparent; color: rgba(255,255,255,.5);
+        font-size: 22px; line-height: 1; cursor: pointer; padding: 0 4px;
+    }
+    .nb-close:hover { color: #fff; }
+    .nb-form { padding: 16px 20px; display: grid; gap: 13px; }
+    .nb-field label { display: block; font-size: 12.5px; color: rgba(255,255,255,.55); margin-bottom: 6px; letter-spacing: .5px; }
+    .nb-input {
+        width: 100%; background: #101013; border: 1px solid rgba(255,255,255,.14);
+        border-radius: 10px; padding: 9px 12px; color: #fff; font-size: 13.5px;
+        font-family: inherit; outline: none;
+    }
+    .nb-input:focus { border-color: #A855F7; }
+    .nb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .nb-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,.75); margin-top: 22px; cursor: pointer; }
+    .nb-check input { accent-color: #A855F7; }
+    .editor-toolbar {
+        display: flex; gap: 5px; flex-wrap: wrap; padding: 7px;
+        border: 1px solid rgba(255,255,255,.14); border-bottom: none;
+        border-radius: 10px 10px 0 0; background: #232327;
+    }
+    .editor-toolbar button {
+        appearance: none; border: 1px solid transparent; background: transparent;
+        color: rgba(255,255,255,.75); border-radius: 6px; padding: 4px 8px;
+        font-size: 13px; cursor: pointer; line-height: 1;
+    }
+    .editor-toolbar button:hover { color: #fff; border-color: rgba(255,255,255,.2); }
+    .nb-editor {
+        min-height: 150px; max-height: 280px; overflow: auto;
+        background: #101013; border: 1px solid rgba(255,255,255,.14);
+        border-radius: 0 0 10px 10px; padding: 12px; color: #fff;
+        font-size: 13.5px; line-height: 1.75; outline: none;
+    }
+    .nb-editor:focus { border-color: #A855F7; }
+    .nb-editor:empty::before { content: attr(data-placeholder); color: rgba(255,255,255,.32); }
+    .nb-editor a { color: #C084FC; }
+    .nb-editor img { max-width: 100%; }
+    .nb-form-foot {
+        display: flex; justify-content: flex-end; gap: 8px;
+        padding: 14px 20px; border-top: 1px solid rgba(255,255,255,.09);
+    }
+    .nb-toast {
+        position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%);
+        background: #22C55E; color: #fff; padding: 10px 18px; border-radius: 10px;
+        font-size: 13px; letter-spacing: .5px; z-index: 10000;
+        opacity: 0; pointer-events: none; transition: opacity .2s ease;
+    }
+    .nb-toast.show { opacity: 1; }
+    .nb-toast.err { background: #EF4444; }
+    @media (max-width: 768px) {
+        .nb-item { padding: 14px 16px; }
+        .nb-head { padding: 13px 16px; }
+        .nb-two { grid-template-columns: 1fr; }
+        .nb-check { margin-top: 0; }
+        .nb-list { max-height: 46vh; }
+        .nb-dialog { max-height: 92vh; }
+    }
+    /* ===== 登录 / 注册弹窗（右上角入口触发） ===== */
+    .auth-dialog { width: min(520px, 100%); animation: fadeUp .26s ease both; }
+    .auth-modal.open { animation: modalFade .18s ease both; }
+    @keyframes modalFade {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    .auth-dialog .nb-dialog-head { border-bottom: none; padding-bottom: 6px; }
+    .auth-dialog .lp-head {
+        display: flex; align-items: center;
+        gap: 12px; flex-wrap: wrap; padding: 0 20px 14px;
+        border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .lp-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .lp-tab {
+        appearance: none; border: 1px solid rgba(255,255,255,.14); background: transparent;
+        color: rgba(255,255,255,.62); border-radius: 20px; padding: 6px 15px;
+        font-size: 12.5px; letter-spacing: .5px; cursor: pointer;
+        transition: color .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .lp-tab:hover { color: #fff; border-color: rgba(168,85,247,.55); }
+    .lp-tab.active { background: rgba(168,85,247,.16); border-color: #A855F7; color: #fff; font-weight: 600; }
+    .lp-body { padding: 16px 20px 6px; }
+    .lp-form { display: none; grid-template-columns: 1fr; gap: 12px; }
+    .lp-form.active { display: grid; }
+    .lp-label { display: block; font-size: 12px; letter-spacing: .5px; color: rgba(255,255,255,.55); margin-bottom: 6px; }
+    .lp-input, .lp-select {
+        width: 100%; background: #101013; border: 1px solid rgba(255,255,255,.14);
+        border-radius: 10px; padding: 11px 13px; color: #fff; font-size: 14px;
+        font-family: inherit; outline: none;
+        transition: border-color .18s ease;
+    }
+    .lp-input::placeholder { color: rgba(255,255,255,.35); }
+    .lp-input:focus, .lp-select:focus { border-color: #A855F7; }
+    .lp-btn {
+        width: 100%; height: 44px; border: none; border-radius: 10px;
+        background: #A855F7; color: #fff; font-size: 14px; font-weight: 600;
+        letter-spacing: .5px; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        transition: background .18s ease;
+    }
+    .lp-btn:hover { background: #C084FC; }
+    .lp-btn:disabled { opacity: .6; cursor: not-allowed; }
+    .lp-note { font-size: 12px; line-height: 1.7; color: rgba(255,255,255,.45); }
+    .lp-msg { min-height: 18px; padding: 4px 0 0; font-size: 13px; letter-spacing: .3px; }
+    .lp-msg.ok { color: #4ADE80; }
+    .lp-msg.err { color: #F87171; }
+    .auth-foot-hint {
+        padding: 12px 20px 18px; font-size: 12px; line-height: 1.6;
+        color: rgba(255,255,255,.4); letter-spacing: .4px;
+        border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    @media (max-width: 768px) {
+        .auth-dialog { max-height: 92vh; }
+        .lp-form { gap: 10px; }
+    }
+    @media (max-width: 640px) {
+        /* 窄屏优先保留右上角入口与用户菜单，隐藏次要快捷链接 */
+        .top-link:not(.auth-trigger) { display: none; }
+        .uc-name { max-width: 84px; }
+    }
 </style>
 <link rel="stylesheet" href="/static/css/theme.css">
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('cs-theme')||'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
@@ -163,18 +405,34 @@
             <div class="brand-divider"></div>
             <div class="brand-name">{$systemTitle}</div>
         </div>
-        {if $isAdmin}
+        {if $account}
         <div class="top-links">
+            {if $isAdmin}
+            {if $isSuper}
             <a class="top-link" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> 抽题控制台</a>
             <a class="top-link" href="/admin/oj/problem"><i class="bi bi-journal-code"></i> 判题管理</a>
-        </div>
-        {elseif $isStudent /}
-        <div class="top-links">
+            {else /}
+            <a class="top-link" href="/admin/hanwen"><i class="bi bi-megaphone"></i> 报名管理</a>
+            {/if}
+            {else /}
             <a class="top-link" href="/student/draw"><i class="bi bi-shuffle"></i> 我的抽题</a>
             <a class="top-link" href="/oj"><i class="bi bi-journal-code"></i> 我的判题</a>
+            {/if}
+            <div class="user-menu" id="userMenu">
+                <button type="button" class="user-chip" id="userChip" aria-haspopup="true" aria-expanded="false">
+                    <span class="uc-avatar"><i class="bi bi-person-fill"></i></span>
+                    <span class="uc-name">{$account.name}</span>
+                    <i class="bi bi-chevron-down uc-arrow"></i>
+                </button>
+                <div class="user-drop" id="userDrop">
+                    <div class="user-drop-head">{$account.label} · {$account.meta}</div>
+                    <a href="{$account.home}"><i class="bi bi-box-arrow-in-right"></i> 进入系统</a>
+                    <a href="{$account.logout}"><i class="bi bi-box-arrow-right"></i> 退出登录</a>
+                </div>
+            </div>
         </div>
         {else /}
-        <a class="top-link" href="/draw"><i class="bi bi-arrow-right"></i> 进入系统</a>
+        <button type="button" class="top-link auth-trigger" id="authOpen"><i class="bi bi-person"></i> 登录 / 注册</button>
         {/if}
     </header>
 
@@ -183,8 +441,45 @@
         <p>教学工具统一入口</p>
     </section>
 
+    <section class="notice-board" id="noticeBoard">
+        <div class="nb-head">
+            <div class="nb-title"><i class="bi bi-megaphone-fill"></i> 系统公告</div>
+            {if $isSuper}
+            <button type="button" class="nb-btn primary" id="nbAdd"><i class="bi bi-plus-lg"></i> 发布公告</button>
+            {/if}
+        </div>
+        {if count($announcements) == 0}
+        <div class="nb-empty">暂无公告</div>
+        {else /}
+        <div class="nb-list">
+            {volist name="announcements" id="a"}
+            <article class="nb-item{if !$a.is_active} is-off{/if}" data-id="{$a.id}">
+                <div class="nb-item-head">
+                    <h3 class="nb-item-title">{$a.title}</h3>
+                    <div class="nb-item-meta">
+                        {if $isSuper}{if !$a.is_active}<span class="nb-pill">已下架</span>{/if}{/if}
+                        {if $a.time_text}<span>{$a.time_text}</span>{/if}
+                        {if $a.period_text}<span>{$a.period_text}</span>{/if}
+                    </div>
+                </div>
+                <div class="nb-item-body">{$a.content|raw}</div>
+                {if $isSuper}
+                <div class="nb-item-ops">
+                    <button type="button" class="nb-btn" data-act="edit"><i class="bi bi-pencil"></i> 编辑</button>
+                    <button type="button" class="nb-btn" data-act="toggle">
+                        <i class="bi bi-eye{if $a.is_active}-slash{/if}"></i> {if $a.is_active}下架{else /}上架{/if}
+                    </button>
+                    <button type="button" class="nb-btn danger" data-act="delete"><i class="bi bi-trash"></i> 删除</button>
+                </div>
+                {/if}
+            </article>
+            {/volist}
+        </div>
+        {/if}
+    </section>
+
     <div class="system-grid">
-        <a class="system-card" href="/draw">
+        <a class="system-card" href="<?php echo $isAdmin ? '/admin/draw' : ($isStudent ? '/student/draw' : '/draw'); ?>">
             <div class="sys-brand">
                 <svg class="sys-glyph" viewBox="0 0 40 40" aria-hidden="true">
                     <rect x="2" y="2" width="36" height="36" rx="9" fill="#A855F7"/>
@@ -200,7 +495,7 @@
             </div>
         </a>
 
-        <a class="system-card" href="/oj">
+        <a class="system-card" href="<?php echo $isAdmin ? '/admin/oj/problem' : '/oj'; ?>">
             <div class="sys-brand">
                 <svg class="sys-glyph" viewBox="0 0 40 40" aria-hidden="true">
                     <rect x="2" y="2" width="36" height="36" rx="9" fill="#A855F7"/>
@@ -215,9 +510,503 @@
                 <i class="bi bi-arrow-right sys-arrow"></i>
             </div>
         </a>
+
+        <a class="system-card" href="<?php echo $isAdmin ? '/admin/hanwen' : '/hanwen'; ?>">
+            <div class="sys-brand">
+                <svg class="sys-glyph" viewBox="0 0 40 40" aria-hidden="true">
+                    <rect x="2" y="2" width="36" height="36" rx="9" fill="#A855F7"/>
+                    <path d="M20 8v3M20 29v3M8 20h3M29 20h3" stroke="#FFFFFF" stroke-width="2.6" fill="none"/>
+                    <path d="M20 11c4.4 0 7 3 7 7s-2.6 7-7 7-7-3-7-7 2.6-7 7-7z" fill="none" stroke="#FFFFFF" stroke-width="3.2"/>
+                    <path d="M20 15.5l1.7 3.4 3.8.6-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.6z" fill="#FFFFFF"/>
+                </svg>
+                <span class="sys-logo">HWB</span>
+            </div>
+            <div class="sys-name">翰文杯报名</div>
+            <div class="sys-desc">算法赛 · 设计赛组队 · 在线报名</div>
+            <div class="sys-foot">
+                <span class="sys-tag">已开放</span>
+                <i class="bi bi-arrow-right sys-arrow"></i>
+            </div>
+        </a>
     </div>
 
     <footer class="page-footer">软件工程教研室 李嘉哲</footer>
 </div>
+
+{if !$account}
+<div class="nb-modal auth-modal" id="authModal">
+    <div class="nb-dialog auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+        <div class="nb-dialog-head">
+            <span id="authModalTitle">登录 / 注册</span>
+            <button type="button" class="nb-close" data-auth-close aria-label="关闭">&times;</button>
+        </div>
+        <div class="lp-head">
+            <div class="lp-tabs">
+                <button type="button" class="lp-tab active" data-tab="student">学生登录</button>
+                <button type="button" class="lp-tab" data-tab="teacher">教师登录</button>
+                <button type="button" class="lp-tab" data-tab="register">学生注册</button>
+            </div>
+        </div>
+        <div class="lp-body">
+            <form class="lp-form active" id="lpStudent">
+                <div>
+                    <label class="lp-label" for="stuNo">学号</label>
+                    <input class="lp-input" id="stuNo" autocomplete="username" placeholder="请输入学号">
+                </div>
+                <div>
+                    <label class="lp-label" for="stuPwd">密码</label>
+                    <input class="lp-input" type="password" id="stuPwd" autocomplete="current-password" placeholder="请输入密码">
+                </div>
+                <div>
+                    <button class="lp-btn" type="submit"><i class="bi bi-box-arrow-in-right"></i> 学生登录</button>
+                </div>
+            </form>
+
+            <form class="lp-form" id="lpTeacher">
+                <div>
+                    <label class="lp-label" for="tchUser">账号</label>
+                    <input class="lp-input" id="tchUser" autocomplete="username" placeholder="教师 / 管理员账号">
+                </div>
+                <div>
+                    <label class="lp-label" for="tchPwd">密码</label>
+                    <input class="lp-input" type="password" id="tchPwd" autocomplete="current-password" placeholder="请输入密码">
+                </div>
+                <div>
+                    <button class="lp-btn" type="submit"><i class="bi bi-shield-lock"></i> 教师登录</button>
+                </div>
+                <div class="lp-note">教师账号由超级管理员在后台「账号管理」中分配，普通教师登录后仅可浏览报名详情。</div>
+            </form>
+
+            <form class="lp-form" id="lpRegister">
+                <div>
+                    <label class="lp-label" for="regName">姓名</label>
+                    <input class="lp-input" id="regName" placeholder="真实姓名">
+                </div>
+                <div>
+                    <label class="lp-label" for="regNo">学号</label>
+                    <input class="lp-input" id="regNo" placeholder="教务学号">
+                </div>
+                <div>
+                    <label class="lp-label" for="regClass">班级</label>
+                    <select class="lp-select" id="regClass">
+                        <option value="">请选择班级</option>
+                        {volist name="classList" id="c"}
+                        <option value="{$c.class_name}">{$c.class_name}</option>
+                        {/volist}
+                    </select>
+                </div>
+                <div>
+                    <label class="lp-label" for="regPwd">密码</label>
+                    <input class="lp-input" type="password" id="regPwd" placeholder="6-32 位">
+                </div>
+                <div>
+                    <label class="lp-label" for="regPwd2">确认密码</label>
+                    <input class="lp-input" type="password" id="regPwd2" placeholder="再次输入密码">
+                </div>
+                <div>
+                    <button class="lp-btn" type="submit"><i class="bi bi-person-plus"></i> 注册</button>
+                </div>
+                <div class="lp-note">首次使用：先注册并设置密码；教师已导入名单的学生，姓名与学号需与名单一致。</div>
+            </form>
+
+            <div class="lp-msg" id="lpMsg"></div>
+        </div>
+        <div class="auth-foot-hint">登录、注册均在此完成，进入各模块无需再次登录</div>
+    </div>
+</div>
+{/if}
+
+{if $isSuper}
+<div class="nb-modal" id="nbModal">
+    <div class="nb-dialog" role="dialog" aria-modal="true">
+        <div class="nb-dialog-head">
+            <span id="nbModalTitle">发布公告</span>
+            <button type="button" class="nb-close" data-nb-close>&times;</button>
+        </div>
+        <div class="nb-form">
+            <div class="nb-field">
+                <label>公告标题</label>
+                <input type="text" class="nb-input" id="nbTitle" maxlength="120" placeholder="例如：翰文杯报名开始">
+            </div>
+            <div class="nb-field">
+                <label>公告内容</label>
+                <div class="editor-toolbar" id="nbToolbar">
+                    <button type="button" data-cmd="bold" title="加粗"><i class="bi bi-type-bold"></i></button>
+                    <button type="button" data-cmd="italic" title="斜体"><i class="bi bi-type-italic"></i></button>
+                    <button type="button" data-cmd="underline" title="下划线"><i class="bi bi-type-underline"></i></button>
+                    <button type="button" data-cmd="insertUnorderedList" title="无序列表"><i class="bi bi-list-ul"></i></button>
+                    <button type="button" data-cmd="insertOrderedList" title="有序列表"><i class="bi bi-list-ol"></i></button>
+                    <button type="button" data-cmd="createLink" title="插入链接"><i class="bi bi-link-45deg"></i></button>
+                    <button type="button" data-cmd="removeFormat" title="清除格式"><i class="bi bi-eraser"></i></button>
+                </div>
+                <div class="nb-editor" id="nbContent" contenteditable="true"
+                     data-placeholder="输入公告内容，支持加粗、斜体、列表、链接等格式"></div>
+            </div>
+            <div class="nb-two">
+                <div class="nb-field">
+                    <label>展示顺序（数字越大越靠前）</label>
+                    <input type="number" class="nb-input" id="nbSort" value="0">
+                </div>
+                <div class="nb-field">
+                    <label class="nb-check"><input type="checkbox" id="nbActive" checked> 立即上架</label>
+                </div>
+            </div>
+            <div class="nb-two">
+                <div class="nb-field">
+                    <label>生效时间（留空立即生效）</label>
+                    <input type="datetime-local" class="nb-input" id="nbStart">
+                </div>
+                <div class="nb-field">
+                    <label>失效时间（留空长期有效）</label>
+                    <input type="datetime-local" class="nb-input" id="nbEnd">
+                </div>
+            </div>
+        </div>
+        <div class="nb-form-foot">
+            <input type="hidden" id="nbId" value="0">
+            <button type="button" class="nb-btn" data-nb-close>取消</button>
+            <button type="button" class="nb-btn primary" id="nbSave"><i class="bi bi-check2"></i> 保存</button>
+        </div>
+    </div>
+</div>
+<div class="nb-toast" id="nbToast"></div>
+<script>
+(function () {
+    var DATA = {$annJson|raw};
+    var modal = document.getElementById('nbModal');
+    var editor = document.getElementById('nbContent');
+    var toast = document.getElementById('nbToast');
+    var toastTimer = null;
+
+    function showToast(msg, ok) {
+        toast.textContent = msg;
+        toast.className = 'nb-toast show' + (ok ? '' : ' err');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+            toast.className = 'nb-toast';
+        }, 2200);
+    }
+
+    function post(url, body) {
+        var params = new URLSearchParams();
+        Object.keys(body).forEach(function (k) {
+            params.append(k, body[k]);
+        });
+        return fetch(url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+            body: params.toString()
+        }).then(function (r) { return r.json(); });
+    }
+
+    function findRec(id) {
+        for (var i = 0; i < DATA.length; i++) {
+            if (String(DATA[i].id) === String(id)) return DATA[i];
+        }
+        return null;
+    }
+
+    function toInput(t) {
+        return t ? t.replace(' ', 'T').slice(0, 16) : '';
+    }
+
+    function openEditor(id) {
+        var rec = id ? findRec(id) : null;
+        document.getElementById('nbModalTitle').textContent = rec ? '编辑公告' : '发布公告';
+        document.getElementById('nbId').value = rec ? rec.id : 0;
+        document.getElementById('nbTitle').value = rec ? rec.title : '';
+        editor.innerHTML = rec ? rec.content : '';
+        document.getElementById('nbSort').value = rec ? rec.sort_order : 0;
+        document.getElementById('nbActive').checked = rec ? (rec.is_active === 1) : true;
+        document.getElementById('nbStart').value = rec ? toInput(rec.start_time) : '';
+        document.getElementById('nbEnd').value = rec ? toInput(rec.end_time) : '';
+        modal.classList.add('open');
+        setTimeout(function () { document.getElementById('nbTitle').focus(); }, 30);
+    }
+
+    function closeEditor() {
+        modal.classList.remove('open');
+    }
+
+    var addBtn = document.getElementById('nbAdd');
+    if (addBtn) {
+        addBtn.addEventListener('click', function () { openEditor(0); });
+    }
+    document.querySelectorAll('[data-nb-close]').forEach(function (b) {
+        b.addEventListener('click', closeEditor);
+    });
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeEditor();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeEditor();
+    });
+
+    document.getElementById('nbToolbar').addEventListener('mousedown', function (e) {
+        var btn = e.target.closest('button[data-cmd]');
+        if (btn) e.preventDefault();
+    });
+    document.getElementById('nbToolbar').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-cmd]');
+        if (!btn) return;
+        editor.focus();
+        var cmd = btn.dataset.cmd;
+        if (cmd === 'createLink') {
+            var url = prompt('请输入链接地址', 'https://');
+            if (url) document.execCommand(cmd, false, url);
+            return;
+        }
+        document.execCommand(cmd, false, null);
+    });
+
+    document.getElementById('nbSave').addEventListener('click', function () {
+        var btn = this;
+        var title = document.getElementById('nbTitle').value.trim();
+        var html = editor.innerHTML.trim();
+        var text = editor.textContent.trim();
+        if (!title) {
+            showToast('请填写公告标题', false);
+            return;
+        }
+        if (!text && !/<img/i.test(html)) {
+            showToast('请填写公告内容', false);
+            return;
+        }
+        btn.disabled = true;
+        post('/admin/announcement/save', {
+            id: document.getElementById('nbId').value,
+            title: title,
+            content: html,
+            sort_order: document.getElementById('nbSort').value || 0,
+            start_time: document.getElementById('nbStart').value,
+            end_time: document.getElementById('nbEnd').value,
+            is_active: document.getElementById('nbActive').checked ? 1 : 0
+        }).then(function (d) {
+            showToast(d.msg, d.code === 1);
+            if (d.code === 1) {
+                closeEditor();
+                setTimeout(function () { location.reload(); }, 500);
+            }
+        }).catch(function () {
+            showToast('保存失败，请刷新页面后重试', false);
+        }).finally(function () {
+            btn.disabled = false;
+        });
+    });
+
+    document.getElementById('noticeBoard').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        var item = btn.closest('.nb-item');
+        if (!item) return;
+        var id = item.dataset.id;
+        var act = btn.dataset.act;
+
+        if (act === 'edit') {
+            openEditor(id);
+            return;
+        }
+        if (act === 'delete' && !confirm('确定删除这条公告？')) {
+            return;
+        }
+        post('/admin/announcement/' + (act === 'toggle' ? 'toggle' : 'delete'), {id: id})
+            .then(function (d) {
+                showToast(d.msg, d.code === 1);
+                if (d.code === 1) {
+                    setTimeout(function () { location.reload(); }, 500);
+                }
+            }).catch(function () {
+                showToast('操作失败，请刷新页面后重试', false);
+            });
+    });
+})();
+</script>
+{/if}
+<script>
+(function () {
+    var menu = document.getElementById('userMenu');
+    if (!menu) return;
+    var chip = document.getElementById('userChip');
+
+    function closeMenu() {
+        menu.classList.remove('open');
+        chip.setAttribute('aria-expanded', 'false');
+    }
+
+    chip.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = menu.classList.toggle('open');
+        chip.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+        if (!menu.contains(e.target)) closeMenu();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeMenu();
+    });
+})();
+</script>
+<script>
+(function () {
+    var modal = document.getElementById('authModal');
+    if (!modal) return;
+
+    var trigger = document.getElementById('authOpen');
+    var msg = document.getElementById('lpMsg');
+    var forms = {
+        student: document.getElementById('lpStudent'),
+        teacher: document.getElementById('lpTeacher'),
+        register: document.getElementById('lpRegister')
+    };
+    var tabs = modal.querySelectorAll('.lp-tab');
+
+    function openModal() {
+        if (modal.classList.contains('open')) return;
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        setTimeout(function () {
+            var first = modal.querySelector('.lp-form.active .lp-input');
+            if (first) first.focus();
+        }, 40);
+    }
+
+    function closeModal() {
+        if (!modal.classList.contains('open')) return;
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    if (trigger) trigger.addEventListener('click', openModal);
+    modal.querySelectorAll('[data-auth-close]').forEach(function (b) {
+        b.addEventListener('click', closeModal);
+    });
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
+
+    // 未登录点击任一系统模块卡片：拦截跳转并弹出登录框
+    document.addEventListener('click', function (e) {
+        var card = e.target.closest ? e.target.closest('.system-card') : null;
+        if (!card) return;
+        e.preventDefault();
+        openModal();
+    });
+
+    function setMsg(text, ok) {
+        msg.textContent = text || '';
+        msg.className = 'lp-msg' + (text ? (ok ? ' ok' : ' err') : '');
+    }
+
+    function activate(key) {
+        tabs.forEach(function (t) {
+            t.classList.toggle('active', t.dataset.tab === key);
+        });
+        Object.keys(forms).forEach(function (k) {
+            forms[k].classList.toggle('active', k === key);
+        });
+        setMsg('');
+    }
+
+    tabs.forEach(function (t) {
+        t.addEventListener('click', function () { activate(t.dataset.tab); });
+    });
+
+    function send(url, data) {
+        var params = new URLSearchParams();
+        Object.keys(data).forEach(function (k) { params.append(k, data[k]); });
+        return fetch(url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+            body: params.toString()
+        }).then(function (r) { return r.json(); });
+    }
+
+    function busy(form, on) {
+        var btn = form.querySelector('.lp-btn');
+        if (btn) btn.disabled = on;
+    }
+
+    forms.student.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var no = document.getElementById('stuNo').value.trim();
+        var pwd = document.getElementById('stuPwd').value;
+        if (!no || !pwd) { setMsg('请输入学号和密码', false); return; }
+        busy(forms.student, true);
+        send('/student/login/doLogin', {student_no: no, password: pwd}).then(function (d) {
+            if (d.code === 1) {
+                setMsg(d.msg, true);
+                location.href = d.url || '/';
+            } else {
+                setMsg(d.msg || '登录失败', false);
+                busy(forms.student, false);
+            }
+        }).catch(function () {
+            setMsg('网络错误，请稍后重试', false);
+            busy(forms.student, false);
+        });
+    });
+
+    forms.teacher.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var user = document.getElementById('tchUser').value.trim();
+        var pwd = document.getElementById('tchPwd').value;
+        if (!user || !pwd) { setMsg('请输入账号和密码', false); return; }
+        busy(forms.teacher, true);
+        send('/admin/login/doLogin', {username: user, password: pwd}).then(function (d) {
+            if (d.code === 1) {
+                setMsg(d.msg, true);
+                location.href = d.url || '/admin';
+            } else {
+                setMsg(d.msg || '登录失败', false);
+                busy(forms.teacher, false);
+            }
+        }).catch(function () {
+            setMsg('网络错误，请稍后重试', false);
+            busy(forms.teacher, false);
+        });
+    });
+
+    forms.register.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('regName').value.trim();
+        var no = document.getElementById('regNo').value.trim();
+        var cls = document.getElementById('regClass').value;
+        var pwd = document.getElementById('regPwd').value;
+        var pwd2 = document.getElementById('regPwd2').value;
+        if (!name || !no || !cls || !pwd) { setMsg('请完整填写姓名、学号、班级和密码', false); return; }
+        if (pwd !== pwd2) { setMsg('两次输入的密码不一致', false); return; }
+        busy(forms.register, true);
+        send('/student/register/doRegister', {
+            name: name,
+            student_no: no,
+            class_name: cls,
+            password: pwd,
+            confirm_password: pwd2
+        }).then(function (d) {
+            busy(forms.register, false);
+            if (d.code === 1) {
+                activate('student');
+                document.getElementById('stuNo').value = no;
+                document.getElementById('stuPwd').value = '';
+                setMsg(d.msg, true);
+                document.getElementById('stuPwd').focus();
+            } else {
+                setMsg(d.msg || '注册失败', false);
+            }
+        }).catch(function () {
+            setMsg('网络错误，请稍后重试', false);
+            busy(forms.register, false);
+        });
+    });
+
+    // 支持从其他页面带 #login / #loginPanel 直达登录弹窗
+    if (location.hash === '#login' || location.hash === '#loginPanel') {
+        openModal();
+    }
+})();
+</script>
 </body>
 </html>

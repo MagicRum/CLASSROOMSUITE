@@ -15,10 +15,8 @@ class Register
      */
     public function index()
     {
-        $classes = Classes::order('id', 'asc')->column('class_name');
-        return view('student/register/index', [
-            'classes' => $classes,
-        ]);
+        // 注册统一在门户首页
+        return redirect('/');
     }
 
     /**
@@ -60,13 +58,14 @@ class Register
             return json(['code' => 1, 'msg' => '密码设置成功，请使用学号 + 密码登录']);
         }
 
-        // 班级已存在则直接使用，不存在则自动创建
+        // 班级必须是教师已建好的班级，禁止注册时自动新建班级
         $class = Classes::where('class_name', $className)->find();
         if (!$class) {
-            $class = Classes::create(['class_name' => $className]);
+            return json(['code' => 0, 'msg' => '班级不存在，请从下拉列表中选择班级；如列表中没有你的班级，请联系任课教师']);
         }
 
         StudentModel::create([
+            'id'         => next_free_id('students'),
             'student_no' => $studentNo,
             'name'       => $name,
             'password'   => $hash,

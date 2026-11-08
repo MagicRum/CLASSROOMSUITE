@@ -18,10 +18,20 @@ class AdminAuth
             if ($request->isAjax() || $request->isJson()) {
                 return json(['code' => 401, 'msg' => '未登录，请先登录']);
             }
-            // 从判题管理进入时带上来源，登录后回到判题系统而不是抽题系统
+            // 登录统一在门户首页
+            return redirect('/');
+        }
+        $role = $_SESSION['admin_user']['role'] ?? 'super';
+        if ($role === 'teacher') {
+            // 普通教师只允许浏览报名详情与修改本人密码
             $path = strtolower(trim($request->pathinfo(), '/'));
-            $isOj = strpos($path, 'admin/oj') === 0;
-            return redirect($isOj ? '/admin/login?from=oj' : '/admin/login');
+            $allowed = ['admin/logout', 'admin/password', 'admin/password/save', 'admin/hanwen'];
+            if (!in_array($path, $allowed, true)) {
+                if ($request->isAjax() || $request->isJson()) {
+                    return json(['code' => 403, 'msg' => '当前账号仅可浏览报名详情']);
+                }
+                return redirect('/admin/hanwen');
+            }
         }
         return $next($request);
     }

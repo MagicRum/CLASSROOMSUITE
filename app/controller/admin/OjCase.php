@@ -38,7 +38,9 @@ class OjCase extends Base
         }
 
         $data['create_time'] = date('Y-m-d H:i:s');
-        $newId = Db::name('oj_test_cases')->insertGetId($data);
+        $data['id'] = next_free_id('oj_test_cases');
+        Db::name('oj_test_cases')->insertGetId($data);
+        $newId = $data['id'];
         return $this->success('用例已添加', ['id' => $newId]);
     }
 
@@ -162,6 +164,7 @@ class OjCase extends Base
                 continue;
             }
             Db::name('oj_test_cases')->insert([
+                'id'          => next_free_id('oj_test_cases'),
                 'problem_id'  => $problemId,
                 'name'        => $base,
                 'input'       => (string) file_get_contents($pair['in']),

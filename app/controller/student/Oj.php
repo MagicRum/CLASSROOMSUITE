@@ -303,6 +303,7 @@ class Oj
 
         return view('student/oj/records', [
             'list'        => $list,
+            'seqBase'     => ($list->currentPage() - 1) * $list->listRows(),
             'problemMap'  => $problemMap,
             'statusMap'   => JudgeService::$statusMap,
             'languageMap' => JudgeService::$languages,

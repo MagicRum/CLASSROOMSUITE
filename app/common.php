@@ -58,3 +58,20 @@ if (!function_exists('system_title')) {
         return system_name() . '管理系统';
     }
 }
+
+/**
+ * 取指定表中最小的空闲 ID，删除后空出的编号会被优先复用
+ */
+if (!function_exists('next_free_id')) {
+    function next_free_id(string $table): int
+    {
+        $ids = \think\facade\Db::name($table)->order('id', 'asc')->column('id');
+        $expect = 1;
+        foreach ($ids as $id) {
+            $id = (int) $id;
+            if ($id > $expect) break;
+            if ($id === $expect) $expect = $id + 1;
+        }
+        return $expect;
+    }
+}

@@ -143,7 +143,7 @@
                     <table class="table table-hover mb-0 align-middle">
                         <thead>
                             <tr>
-                                <th width="60">ID</th>
+                                <th width="60">序号</th>
                                 <th>名称</th>
                                 <th width="90">类型</th>
                                 <th width="80">分值</th>
@@ -153,9 +153,9 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {volist name="cases" id="case"}
+                            {volist name="cases" id="case" key="k"}
                             <tr>
-                                <td>{$case.id}</td>
+                                <td>{$k}</td>
                                 <td>{$case.name}</td>
                                 <td>
                                     {if $case.type == 1}<span class="badge bg-primary">样例</span>{else /}<span class="badge bg-secondary">隐藏</span>{/if}
@@ -293,8 +293,7 @@
             {if $problem.id}
             <div class="card">
                 <div class="card-body small text-muted">
-                    <div>题目 ID：{$problem.id}</div>
-                    <div class="mt-1">编辑完成后建议先预评测，确认用例与标准输出无误再上架。</div>
+                    <div>编辑完成后建议先预评测，确认用例与标准输出无误再上架。</div>
                 </div>
             </div>
             {/if}

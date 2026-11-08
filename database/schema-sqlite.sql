@@ -10,13 +10,15 @@ CREATE TABLE cs_admins (
     username TEXT NOT NULL DEFAULT '',
     password TEXT NOT NULL DEFAULT '',
     real_name TEXT NOT NULL DEFAULT '',
+    role TEXT NOT NULL DEFAULT 'super',
     last_login_time TEXT DEFAULT NULL,
     last_login_ip TEXT DEFAULT '',
     create_time TEXT DEFAULT CURRENT_TIMESTAMP,
     update_time TEXT DEFAULT CURRENT_TIMESTAMP
 );
-INSERT INTO cs_admins (username, password, real_name) VALUES
-('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '系统管理员');
+INSERT INTO cs_admins (username, password, real_name, role) VALUES
+('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '系统管理员', 'super'),
+('teacher', '$2y$10$vZsKO1nlVwAjeIICh.GzBOlLZLqGWvjyXZ5BHiAXdS19QJ.fJfvjK', '普通教师', 'teacher');
 
 -- 班级表
 DROP TABLE IF EXISTS cs_classes;
@@ -193,3 +195,62 @@ CREATE INDEX idx_oj_sub_problem ON cs_oj_submissions(problem_id);
 CREATE INDEX idx_oj_sub_student ON cs_oj_submissions(student_id);
 CREATE INDEX idx_oj_sub_status ON cs_oj_submissions(status);
 CREATE INDEX idx_oj_sub_time ON cs_oj_submissions(create_time);
+
+-- =====================================================================
+-- 瀚文杯报名系统
+-- 算法赛：每人可选多个赛道（java / cpp / python）
+-- 设计赛：小队制，队长唯一，队员不限
+-- =====================================================================
+
+DROP TABLE IF EXISTS cs_hw_algo_regs;
+CREATE TABLE cs_hw_algo_regs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id INTEGER NOT NULL DEFAULT 0,
+    student_no TEXT NOT NULL DEFAULT '',
+    name TEXT NOT NULL DEFAULT '',
+    class_id INTEGER NOT NULL DEFAULT 0,
+    track TEXT NOT NULL DEFAULT '',
+    create_time TEXT DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(student_id, track)
+);
+CREATE INDEX idx_hw_algo_track ON cs_hw_algo_regs(track);
+
+DROP TABLE IF EXISTS cs_hw_teams;
+CREATE TABLE cs_hw_teams (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    team_name TEXT NOT NULL DEFAULT '',
+    leader_id INTEGER NOT NULL DEFAULT 0,
+    leader_no TEXT DEFAULT '',
+    leader_name TEXT DEFAULT '',
+    class_id INTEGER NOT NULL DEFAULT 0,
+    create_time TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+DROP TABLE IF EXISTS cs_hw_team_members;
+CREATE TABLE cs_hw_team_members (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    team_id INTEGER NOT NULL DEFAULT 0,
+    student_id INTEGER NOT NULL DEFAULT 0,
+    student_no TEXT NOT NULL DEFAULT '',
+    name TEXT NOT NULL DEFAULT '',
+    class_id INTEGER NOT NULL DEFAULT 0,
+    is_leader INTEGER NOT NULL DEFAULT 0,
+    create_time TEXT DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(student_id)
+);
+CREATE INDEX idx_hw_member_team ON cs_hw_team_members(team_id);
+
+-- 首页公告
+DROP TABLE IF EXISTS cs_announcements;
+CREATE TABLE cs_announcements (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL DEFAULT '',
+    content TEXT NOT NULL DEFAULT '',
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    start_time TEXT NOT NULL DEFAULT '',
+    end_time TEXT NOT NULL DEFAULT '',
+    is_active INTEGER NOT NULL DEFAULT 1,
+    create_time TEXT NOT NULL DEFAULT '',
+    update_time TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX idx_ann_active ON cs_announcements(is_active, sort_order);

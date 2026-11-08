@@ -77,6 +77,7 @@ class OjProblem extends Base
             'subStats'      => $subStats,
             'difficultyMap' => JudgeService::$difficultyMap,
             'languageMap'   => JudgeService::$languages,
+            'seqBase'       => ($list->currentPage() - 1) * $list->listRows(),
             'category_id'   => $categoryId,
             'difficulty'    => $difficulty,
             'status'        => $status,
@@ -216,7 +217,9 @@ class OjProblem extends Base
         }
 
         $data['create_time'] = date('Y-m-d H:i:s');
-        $newId = Db::name('oj_problems')->insertGetId($data);
+        $data['id'] = next_free_id('oj_problems');
+        Db::name('oj_problems')->insertGetId($data);
+        $newId = $data['id'];
         return $this->success('创建成功，请继续配置测试用例', ['id' => $newId], '/admin/oj/problem/edit?id=' . $newId);
     }
 
@@ -250,12 +253,15 @@ class OjProblem extends Base
         $data['is_public'] = 0;
         $data['create_time'] = date('Y-m-d H:i:s');
         $data['update_time'] = date('Y-m-d H:i:s');
-        $newId = Db::name('oj_problems')->insertGetId($data);
+        $data['id'] = next_free_id('oj_problems');
+        Db::name('oj_problems')->insertGetId($data);
+        $newId = $data['id'];
 
         $cases = Db::name('oj_test_cases')->where('problem_id', $id)->select();
         foreach ($cases as $case) {
             $row = $case;
             unset($row['id']);
+            $row['id'] = next_free_id('oj_test_cases');
             $row['problem_id'] = $newId;
             Db::name('oj_test_cases')->insert($row);
         }

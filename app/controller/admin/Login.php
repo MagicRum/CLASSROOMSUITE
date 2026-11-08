@@ -7,12 +7,8 @@ class Login
 {
     public function index()
     {
-        $from = input('get.from', '');
-        $from = $from === 'oj' ? 'oj' : '';
-        if (!empty($_SESSION['admin_id'])) {
-            return redirect($from === 'oj' ? '/admin/oj/problem' : '/admin/dashboard');
-        }
-        return view('admin/login/index', ['from' => $from]);
+        // 登录统一在门户首页
+        return redirect('/');
     }
 
     public function doLogin()
@@ -30,11 +26,14 @@ class Login
             return json(['code' => 0, 'msg' => '用户名或密码错误']);
         }
 
+        $role = ($admin->role ?? 'super') === 'teacher' ? 'teacher' : 'super';
+
         $_SESSION['admin_id'] = $admin->id;
         $_SESSION['admin_user'] = [
             'id' => $admin->id,
             'username' => $admin->username,
             'real_name' => $admin->real_name,
+            'role' => $role,
         ];
 
         $admin->save([
@@ -42,13 +41,14 @@ class Login
             'last_login_ip' => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
         ]);
 
-        return json(['code' => 1, 'msg' => '登录成功', 'url' => $from === 'oj' ? '/admin/oj/problem' : '/admin/dashboard']);
+        $url = $role === 'teacher' ? '/admin/hanwen' : ($from === 'oj' ? '/admin/oj/problem' : '/admin/dashboard');
+        return json(['code' => 1, 'msg' => '登录成功', 'url' => $url]);
     }
 
     public function logout()
     {
         $_SESSION = [];
         session_destroy();
-        return redirect('/admin/login');
+        return redirect('/');
     }
 }
