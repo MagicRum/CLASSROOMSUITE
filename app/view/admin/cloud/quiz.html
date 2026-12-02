@@ -1,0 +1,61 @@
+{extend name="admin/layout/index" /}
+{block name="title"}预习测验{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 课前测验</div>
+    <h2 class="rf-title">预习测验</h2>
+</div>
+
+<div class="rf-toolbar">
+    {include file="admin/partials/class_tabs" /}
+</div>
+
+{if condition="$isHistory"}
+<div class="rf-note" style="margin:0 0 14px;">正在查看历史班级记录：{$className} · {$classRemark}。该学期数据仅作留存查看。</div>
+{/if}
+
+<div class="rf-grid g2">
+    <div class="rf-kpi"><div class="lab">预习测验</div><div class="val">{$quizzes|count} <small>次</small></div><div class="tip">{$className}</div></div>
+</div>
+
+<div class="rf-card">
+    <h3>测验列表</h3>
+    {if condition="$quizzes"}
+    <table class="rf-table">
+        <thead><tr><th>周次</th><th>测验</th><th>提交</th><th>平均分</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+        {volist name="quizzes" id="q"}
+        <tr>
+            <td>第 {$q.week} 周</td>
+            <td>{$q.title}<div class="rf-muted">截止 {$q.deadline|default='未设置'}</div></td>
+            <td>{$q.submits} 人</td>
+            <td class="num">{if condition="$q.avg_score!==null"}{$q.avg_score}{else /}—{/if}</td>
+            <td><?php echo ($q['deadline'] && strtotime($q['deadline']) < time()) ? '<span class="rf-badge gray">已截止</span>' : '<span class="rf-badge ok">进行中</span>'; ?></td>
+            <td><button class="rf-btn sm danger" type="button" onclick="rfConfirmPost('/admin/cloud/quizDelete',{id:{$q.id}},'确认删除该测验及提交记录？')">删除</button></td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+    {else /}
+    <p class="rf-note">暂无预习测验。</p>
+    {/if}
+
+    <form class="rf-form" style="margin-top:16px;" onsubmit="rfSubmit(this,'/admin/cloud/quizSave');return false;">
+        <input type="hidden" name="class_id" value="{$classId}">
+        <div class="rf-field"><label>周次</label><input class="rf-input" type="number" name="week" value="9" min="1" max="20"></div>
+        <div class="rf-field"><label>截止时间</label><input class="rf-input" type="datetime-local" name="deadline"></div>
+        <div class="rf-field full"><label>测验标题</label><input class="rf-input" name="title" placeholder="例如：第 9 周预习测验" required></div>
+        <div class="rf-field full"><label>选择题目（可多选）</label>
+            <div style="max-height:150px;overflow:auto;padding:6px 0;">
+                {volist name="questions" id="q"}
+                <label class="rf-opt">
+                    <input type="checkbox" name="question_ids[]" value="{$q.id}"> #{$q.id} {$q.title}
+                </label>
+                {/volist}
+            </div>
+        </div>
+        <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-plus-lg"></i> 发布测验</button></div>
+    </form>
+    <p class="rf-note">预习测验仅使用单选题，提交后自动判分。</p>
+</div>
+{/block}

@@ -1,0 +1,68 @@
+{extend name="admin/layout/index" /}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">自动化评分系统</div>
+    <h2 class="rf-title">评分工作台</h2>
+    <p class="rf-sub">规则引擎先做初筛与留痕，教师复核后形成最终成绩；系统同时统计人机一致率。</p>
+</div>
+
+<div class="rf-toolbar">
+    {include file="admin/partials/class_tabs" /}
+    <div class="spacer"></div>
+    <a class="rf-btn" href="/admin/score/create"><i class="bi bi-file-earmark-plus"></i> 新建评分任务</a>
+    <form class="rf-inline" method="get" action="/admin/score">
+        <input type="hidden" name="class_id" value="{$classId}">
+        <select class="rf-select" name="type">
+            <option value="">全部类型</option>
+            <option value="report" <?php echo $type==='report' ? 'selected' : ''; ?>>测试报告</option>
+            <option value="code" <?php echo $type==='code' ? 'selected' : ''; ?>>代码作业</option>
+        </select>
+        <select class="rf-select" name="status">
+            <option value="">全部状态</option>
+            <option value="待复核" <?php echo $status==='待复核' ? 'selected' : ''; ?>>待复核</option>
+            <option value="已复核" <?php echo $status==='已复核' ? 'selected' : ''; ?>>已复核</option>
+        </select>
+        <button class="rf-btn ghost" type="submit">筛选</button>
+    </form>
+</div>
+{if condition="$isHistory"}
+<div class="rf-note" style="margin:0 0 14px;">正在查看历史班级记录：{$className} · {$classRemark}。该学期评分为留存记录。</div>
+{/if}
+
+<div class="rf-grid g4">
+    <div class="rf-kpi"><div class="lab">评分任务</div><div class="val">{$total} <small>份</small></div><div class="tip">测试报告与代码作业</div></div>
+    <div class="rf-kpi"><div class="lab">已复核</div><div class="val">{$reviewed} <small>份</small></div><div class="tip">教师已完成确认</div></div>
+    <div class="rf-kpi"><div class="lab">人机一致率</div><div class="val hl">{$rate}%</div><div class="tip">分差 ≤5 分视为一致</div></div>
+    <div class="rf-kpi"><div class="lab">平均初评分</div><div class="val">{$avgAuto} <small>分</small></div><div class="tip">规则引擎自动打分</div></div>
+</div>
+
+<div class="rf-card">
+    <h3>评分任务列表</h3>
+    <table class="rf-table">
+        <thead><tr><th>#</th><th>任务</th><th>类型</th><th>学生</th><th>初评</th><th>教师复评</th><th>最终</th><th>一致性</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+        {volist name="tasks" id="t"}
+        <tr>
+            <td class="rf-muted">{$t.id}</td>
+            <td>{$t.title}<?php if (strpos((string)$t['file_name'], 'cloud_submission:') !== 0 && $t['file_name'] !== ''): ?><div class="rf-muted">{$t.file_name}</div><?php endif; ?></td>
+            <td><span class="rf-badge <?php echo $t['type']==='code' ? 'info' : 'gray'; ?>"><?php echo $t['type']==='code' ? '代码作业' : '测试报告'; ?></span></td>
+            <td>{$t.student_name}<div class="rf-muted">{$t.student_no}</div></td>
+            <td class="num">{$t.auto_score}</td>
+            <td>{if condition="$t.teacher_score!==null"}{$t.teacher_score}{else /}<span class="rf-muted">—</span>{/if}</td>
+            <td class="num">{if condition="$t.final_score!==null"}{$t.final_score}{else /}<span class="rf-muted">—</span>{/if}</td>
+            <td>
+                {if condition="$t.consistent===null"}<span class="rf-muted">—</span>
+                {elseif condition="$t.consistent==1"/}<span class="rf-badge ok">一致</span>
+                {else /}<span class="rf-badge red">分歧</span>{/if}
+            </td>
+            <td><span class="rf-badge <?php echo $t['status']==='已复核' ? 'ok' : 'warn'; ?>">{$t.status}</span></td>
+            <td>
+                <a class="rf-btn sm ghost" href="/admin/score/detail?id={$t.id}">详情/复核</a>
+                <button class="rf-btn sm danger" type="button" onclick="rfConfirmPost('/admin/score/delete',{id:{$t.id}},'确认删除该评分任务？')">删除</button>
+            </td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+</div>
+{/block}

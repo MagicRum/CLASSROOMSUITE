@@ -1,0 +1,86 @@
+{extend name="student/layout/index" /}
+{block name="title"}课中互动{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 课中互动</div>
+    <h2 class="rf-title">{$className}</h2>
+    <p class="rf-sub">{$classRemark}。课堂进行中的答题会实时显示，提交后可查看自己的作答结果。</p>
+</div>
+
+<div class="rf-toolbar">
+    <a class="rf-tab" href="/student/cloud/pre">课前预习</a>
+    <a class="rf-tab active" href="/student/cloud/class">课中互动</a>
+    <a class="rf-tab" href="/student/cloud/discuss">讨论</a>
+    <a class="rf-tab" href="/student/cloud/checkin">签到</a>
+    <a class="rf-tab" href="/student/cloud/post">课后作业</a>
+</div>
+
+<div class="rf-card">
+    <h3>课堂答题</h3>
+    {if condition="$sessions"}
+    <ul class="rf-list">
+        {volist name="sessions" id="s"}
+        <?php $my = $resp[(int)$s['id']] ?? null; ?>
+        <li>
+            <span class="rf-badge <?php echo $s['status']=='进行中' ? 'ok' : 'gray'; ?>">{$s.status}</span>
+            <b>{$s.title}</b>
+            <div class="rf-muted">{$s.question}</div>
+            <div class="rf-muted">选项：{$s.options}</div>
+            <?php if ($s['status'] === '进行中'): ?>
+            <form class="rf-inline" style="margin-top:8px;" onsubmit="rfSubmit(this,'/student/cloud/answer');return false;">
+                <input type="hidden" name="session_id" value="{$s.id}">
+                <select class="rf-select" name="answer" style="width:auto;">
+                    <option value="">选择答案</option>
+                    <option>A</option><option>B</option><option>C</option><option>D</option>
+                </select>
+                <button class="rf-btn" type="submit">提交答案</button>
+            </form>
+            <?php elseif ($my): ?>
+            <div class="rf-muted">你的答案：{$my.answer} · <?php echo $my['is_correct'] ? '回答正确' : '回答错误'; ?></div>
+            <?php endif; ?>
+        </li>
+        {/volist}
+    </ul>
+    {else /}
+    <p class="rf-note">暂无课堂互动。</p>
+    {/if}
+</div>
+
+<?php
+$__active = [];
+foreach ($sessions as $__s) {
+    if ($__s['status'] === '进行中') {
+        $__active[] = (int)$__s['id'];
+    }
+}
+?>
+<script>
+(function () {
+    var base = <?php echo json_encode($__active); ?>;
+    var busy = false;
+    function same(a, b) {
+        return a.length === b.length && a.every(function (v, i) { return v === b[i]; });
+    }
+    function check() {
+        if (busy) return;
+        busy = true;
+        fetch('/student/cloud/live', { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                busy = false;
+                if (!d || d.code !== 1) return;
+                var ids = (d.active || []).map(function (x) { return parseInt(x.id, 10); });
+                var cur = base.slice();
+                ids.sort(function (a, b) { return a - b; });
+                cur.sort(function (a, b) { return a - b; });
+                if (same(ids, cur)) return;
+                var tag = (document.activeElement || {}).tagName || '';
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+                location.reload();
+            })
+            .catch(function () { busy = false; });
+    }
+    setInterval(check, 8000);
+})();
+</script>
+{/block}

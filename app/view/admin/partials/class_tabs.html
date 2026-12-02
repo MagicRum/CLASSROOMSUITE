@@ -1,0 +1,13 @@
+<?php $__classPath = '/' . ltrim(request()->pathinfo(), '/'); ?>
+<span class="rf-muted">当前班级：</span>
+{volist name="classes" id="c"}
+<a class="rf-tab <?php echo $c['id']==$classId ? 'active' : ''; ?>" href="<?php echo $__classPath; ?>?class_id={$c.id}">{$c.class_name}</a>
+{/volist}
+{if condition="$history"}
+<a class="rf-tab" href="javascript:void(0)" onclick="var p=this.nextElementSibling;p.classList.toggle('open');">历史班级 ▾</a>
+<div class="rf-history-pop">
+    {volist name="history" id="h"}
+    <a class="rf-tab <?php echo $h['id']==$classId ? 'active' : ''; ?>" href="<?php echo $__classPath; ?>?class_id={$h.id}">{$h.class_name}</a>
+    {/volist}
+</div>
+{/if}

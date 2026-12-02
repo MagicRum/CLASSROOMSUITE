@@ -1,0 +1,66 @@
+{extend name="admin/layout/index" /}
+{block name="title"}学习数据{/block}
+{block name="content"}
+<div class="rf-head">
+    <span class="rf-kicker">学习数据</span>
+    <h2 class="rf-title">诊断 → 干预 → 复测</h2>
+    <p class="rf-sub">课前诊断确定学习起点，课中互动定位薄弱点，课后作业与复测记录回流，作为下一轮教学调整的依据。</p>
+</div>
+
+<div class="rf-card">
+    <h3>教学闭环</h3>
+    <div class="rf-flow">
+        <div class="rf-step"><b>课前 · 诊断</b>预习测验形成知识点掌握度基线</div>
+        <span class="rf-arrow">→</span>
+        <div class="rf-step"><b>课中 · 互动</b>随堂答题与提问，定位共性薄弱点</div>
+        <span class="rf-arrow">→</span>
+        <div class="rf-step"><b>课后 · 作业</b>按掌握度分层布置练习与拓展任务</div>
+        <span class="rf-arrow">↺</span>
+        <div class="rf-step"><b>复测 · 回流</b>后测与作业数据进入下一轮诊断</div>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>教学干预记录</h3>
+    <table class="rf-table">
+        <thead><tr><th style="width:10%;">周次</th><th style="width:24%;">知识点</th><th>干预动作</th><th style="width:16%;">复测</th></tr></thead>
+        <tbody>
+        {volist name="ivs" id="v"}
+        <tr>
+            <td>第 {$v.week} 周</td>
+            <td style="color:#fff;">{$v.kp_name}</td>
+            <td class="rf-muted">{$v.action}</td>
+            <td><span class="rf-badge info">{$v.pre}% → {$v.post}%</span></td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+</div>
+
+<div class="rf-card">
+    <h3>知识点掌握度（课前诊断 → 课后复测）</h3>
+    <table class="rf-table">
+        <thead><tr><th style="width:24%;">知识点</th><th>模块</th><th style="width:34%;">诊断 → 复测</th><th style="width:12%;">变化</th><th>说明</th></tr></thead>
+        <tbody>
+        {volist name="kps" id="k"}
+        <tr>
+            <td style="color:#fff;">{$k.name}</td>
+            <td>{$k.module}</td>
+            <td>
+                <div class="rf-split" style="margin:0;">
+                    <div class="rf-bar" style="flex:1;"><i style="width:{$k.pre_rate}%"></i></div>
+                    <span class="num">{$k.pre_rate}%</span>
+                    <span style="color:#A855F7;">→</span>
+                    <div class="rf-bar green" style="flex:1;"><i style="width:{$k.post_rate}%"></i></div>
+                    <span class="num">{$k.post_rate}%</span>
+                </div>
+            </td>
+            <td><span class="rf-badge ok">+{:round($k.post_rate - $k.pre_rate, 1)}</span></td>
+            <td class="rf-muted">{$k.note}</td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+    <p class="rf-note">诊断数据在模块开课前采集，复测在模块结束后当周采集；干预记录按周填写，可追溯到知识点与班级。</p>
+</div>
+{/block}

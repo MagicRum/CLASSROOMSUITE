@@ -1,0 +1,50 @@
+{extend name="student/layout/index" /}
+{block name="title"}教学云平台{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台</div>
+    <h2 class="rf-title">{$className}</h2>
+    <p class="rf-sub">{$classRemark}。按教学环节进入对应页面，完成预习、课堂答题与课后作业。</p>
+</div>
+
+<div class="rf-grid g3">
+    <a class="rf-card" href="/student/cloud/pre" style="text-decoration:none;">
+        <h3>课前预习</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">{$resources|count} 个资源</div>
+        <p class="rf-muted">预习测验 {$quizzes|count} 次</p>
+    </a>
+    <a class="rf-card" href="/student/cloud/class" style="text-decoration:none;">
+        <h3>课中互动</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">{$sessions|count} 次课堂</div>
+        <p class="rf-muted">随堂答题与作答结果</p>
+    </a>
+    <a class="rf-card" href="/student/cloud/post" style="text-decoration:none;">
+        <h3>课后作业</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">{$assignments|count} 项任务</div>
+        <p class="rf-muted">作业与实验报告提交</p>
+    </a>
+    <a class="rf-card" href="/student/cloud/discuss" style="text-decoration:none;">
+        <h3>课堂讨论</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">参与讨论</div>
+        <p class="rf-muted">提交观点、查看同学回复</p>
+    </a>
+    <a class="rf-card" href="/student/cloud/checkin" style="text-decoration:none;">
+        <h3>课堂签到</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">限时签到</div>
+        <p class="rf-muted">有效时间内完成签到</p>
+    </a>
+    <a class="rf-card" href="/student/quiz" style="text-decoration:none;">
+        <h3>我的测验</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">全部记录</div>
+        <p class="rf-muted">查看已完成测验与得分</p>
+    </a>
+</div>
+
+<div class="rf-card">
+    <h3>学习提醒</h3>
+    <p class="rf-muted" style="line-height:1.9;">
+        课前先看资源再做预习测验；课堂互动只在教师发起后进行；课后作业提交后系统自动初评，教师复核后计入过程性成绩。
+        学习行为会记入学习日志，可在学情画像中查看。
+    </p>
+</div>
+{/block}

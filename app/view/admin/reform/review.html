@@ -1,0 +1,81 @@
+{extend name="admin/layout/index" /}
+{block name="title"}代码审查纪要{/block}
+{block name="content"}
+<div class="rf-head">
+    <span class="rf-kicker">过程留痕</span>
+    <h2 class="rf-title">代码审查会议纪要</h2>
+    <p class="rf-sub">模拟企业代码审查会议：审查者怀公心、持匠心，被审查者开放谦逊。记录问题数、采纳数与审查意见质量，计入过程性考核与课程思政“职业匠心”观察。</p>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi">
+        <div class="lab">审查会议</div>
+        <div class="val">{$cnt}<small> 场</small></div>
+        <div class="tip">按项目模块分组开展</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">提出问题</div>
+        <div class="val hl">{$issues}<small> 条</small></div>
+        <div class="tip">含缺陷、规范与风险提示</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">意见采纳率</div>
+        <div class="val">{$adoptPct}<small> %</small></div>
+        <div class="tip">采纳 / 全部问题</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">优秀场次</div>
+        <div class="val">{$excellent}</div>
+        <div class="tip">审查意见质量评定为“优”</div>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>录入会议纪要</h3>
+    <form class="rf-form" onsubmit="rfSubmit(this,'/admin/reform/review/save');return false;">
+        <div class="rf-field"><label>日期</label><input class="rf-input" name="date" value="<?php echo date('Y-m-d'); ?>"></div>
+        <div class="rf-field"><label>项目</label><input class="rf-input" name="project" placeholder="校园二手交易系统" required></div>
+        <div class="rf-field"><label>模块</label><input class="rf-input" name="module" placeholder="订单模块" required></div>
+        <div class="rf-field"><label>主持 / 被审查者</label><input class="rf-input" name="host" placeholder="王浩"></div>
+        <div class="rf-field full"><label>审查人</label><input class="rf-input" name="reviewers" placeholder="李欣、张宇、刘洋"></div>
+        <div class="rf-field"><label>参会人数</label><input class="rf-input" type="number" name="attendees" value="6" min="1"></div>
+        <div class="rf-field"><label>提出问题数</label><input class="rf-input" type="number" name="issues" value="0" min="0"></div>
+        <div class="rf-field"><label>采纳数</label><input class="rf-input" type="number" name="adopted" value="0" min="0"></div>
+        <div class="rf-field"><label>审查质量</label>
+            <select class="rf-select" name="quality"><option>优</option><option>良</option><option>中</option></select>
+        </div>
+        <div class="rf-field full"><label>会议纪要</label><input class="rf-input" name="minutes" placeholder="逐条记录问题、证据与讨论结论"></div>
+        <div class="rf-field full"><label>整改动作</label><input class="rf-input" name="actions" placeholder="补充复现步骤、重新定位根因、补充回归用例"></div>
+        <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-plus-lg"></i> 保存纪要</button></div>
+    </form>
+</div>
+
+<div class="rf-card">
+    <h3>审查记录</h3>
+    <table class="rf-table">
+        <thead><tr><th style="width:12%;">日期</th><th style="width:22%;">项目 / 模块</th><th style="width:18%;">主持与审查人</th><th style="width:12%;">问题 / 采纳</th><th style="width:9%;">质量</th><th>会议结论</th></tr></thead>
+        <tbody>
+        {volist name="rows" id="r"}
+        <tr>
+            <td>{$r.date}<div class="rf-muted">{$r.attendees} 人参会</div></td>
+            <td><span class="rf-strong">{$r.project}</span><div class="rf-muted">{$r.module}</div></td>
+            <td>{$r.host}<div class="rf-muted">{$r.reviewers}</div></td>
+            <td class="num">{$r.issues} / {$r.adopted}</td>
+            <td>
+                {if condition="$r.quality == '优'"}<span class="rf-badge ok">优</span>
+                {elseif condition="$r.quality == '良'"}<span class="rf-badge info">良</span>
+                {else /}<span class="rf-badge gray">{$r.quality}</span>{/if}
+            </td>
+            <td>
+                <details>
+                    <summary class="rf-muted" style="cursor:pointer;">展开纪要</summary>
+                    <div style="margin-top:8px;line-height:1.8;">{$r.minutes}</div>
+                    <div class="rf-muted" style="margin-top:6px;">整改：{$r.actions}</div>
+                </details>
+            </td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+</div>
+{/block}

@@ -1,0 +1,44 @@
+{extend name="student/layout/index" /}
+{block name="title"}课堂签到{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 课堂签到</div>
+    <h2 class="rf-title">{$className}</h2>
+    <p class="rf-sub">{$classRemark}。在有效时间内完成签到，超时自动截止。</p>
+</div>
+
+<div class="rf-toolbar">
+    <a class="rf-tab" href="/student/cloud/pre">课前预习</a>
+    <a class="rf-tab" href="/student/cloud/class">课中互动</a>
+    <a class="rf-tab" href="/student/cloud/discuss">讨论</a>
+    <a class="rf-tab active" href="/student/cloud/checkin">签到</a>
+    <a class="rf-tab" href="/student/cloud/post">课后作业</a>
+</div>
+
+<div class="rf-card">
+    <h3>签到列表</h3>
+    {if condition="$items"}
+    <ul class="rf-list">
+        {volist name="items" id="c"}
+        <li>
+            <span class="rf-badge <?php echo $c['active'] ? 'ok' : 'gray'; ?>"><?php echo $c['active'] ? '进行中' : '已结束'; ?></span>
+            <b>{$c.title}</b>
+            <div class="rf-muted">开始 {$c.start} · 时长 {$c.duration_min} 分钟 · 已签到 {$c.signed_count} 人</div>
+            {if condition="$c.signed"}
+            <div class="rf-muted" style="margin-top:6px;"><i class="bi bi-check2-circle"></i> 你已签到</div>
+            {elseif condition="$c.active" /}
+            <form class="rf-inline" style="margin-top:8px;" onsubmit="rfSubmit(this,'/student/cloud/checkin/sign');return false;">
+                <input type="hidden" name="id" value="{$c.id}">
+                <button class="rf-btn" type="submit">立即签到</button>
+            </form>
+            {else /}
+            <div class="rf-muted" style="margin-top:6px;">签到已截止，未参与。</div>
+            {/if}
+        </li>
+        {/volist}
+    </ul>
+    {else /}
+    <p class="rf-note">暂无签到活动。</p>
+    {/if}
+</div>
+{/block}

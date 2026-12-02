@@ -1,0 +1,49 @@
+{extend name="admin/layout/index" /}
+{block name="title"}改革对照总表{/block}
+{block name="content"}
+<div class="rf-head">
+    <span class="rf-kicker">配套对照</span>
+    <h2 class="rf-title">报告改革点 → 系统功能 → 可核查证据</h2>
+    <p class="rf-sub">左侧是报告里写到的每一项改革，右侧是它在系统中的落点。点击“入口”可直接查看对应数据。</p>
+</div>
+
+<div class="rf-card">
+    <table class="rf-table">
+        <thead>
+        <tr><th style="width:22%;">报告中的改革</th><th style="width:24%;">系统功能</th><th>数据证据</th><th style="width:10%;">状态</th><th style="width:8%;">入口</th></tr>
+        </thead>
+        <tbody>
+        {volist name="items" id="r"}
+        <tr>
+            <td style="color:#fff;">{$r.reform}</td>
+            <td>{$r.func}</td>
+            <td class="rf-muted">{$r.evidence}</td>
+            <td><span class="rf-badge ok">{$r.status}</span></td>
+            <td><a href="{$r.entry}">查看</a></td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+</div>
+
+<div class="rf-grid g2">
+    <div class="rf-card">
+        <h3>原有模块（保留）</h3>
+        <p class="rf-muted" style="line-height:1.9;">
+            学生管理、班级管理、试题管理、随机抽题、分组管理、抽题记录、在线判题。<br>
+            这次没有改这些模块的表结构和操作习惯，只把 151 名学生和 12 道测试题导进去，保证原系统照常可用。
+        </p>
+    </div>
+    <div class="rf-card">
+        <h3>新增配套模块（本页所在）</h3>
+        <p class="rf-muted" style="line-height:1.9;">
+            改革驾驶舱、内容链、实践链、数据链、评价链、课程思政矩阵、成果辐射台账、满意度问卷。<br>
+            全部读取 cs_reform_* 表，与报告表 3-1 至表 5-2 一一对应。
+        </p>
+    </div>
+</div>
+
+<div class="rf-quote">
+    对照原则：报告里出现的每一个数字，系统里都能找到它的来源记录；系统里展示的每一个指标，报告里都有对应表述。两边不是“像”，而是同一套数据。
+</div>
+{/block}

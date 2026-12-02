@@ -1,0 +1,62 @@
+{extend name="admin/layout/index" /}
+{block name="title"}讨论{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 课中讨论</div>
+    <h2 class="rf-title">课堂讨论</h2>
+</div>
+
+<div class="rf-toolbar">
+    {include file="admin/partials/class_tabs" /}
+</div>
+
+{if condition="$isHistory"}
+<div class="rf-note" style="margin:0 0 14px;">正在查看历史班级记录：{$className} · {$classRemark}。该学期数据仅作留存查看。</div>
+{/if}
+
+<div class="rf-grid g2">
+    <div class="rf-kpi"><div class="lab">讨论主题</div><div class="val">{$topics|count} <small>个</small></div><div class="tip">{$className}</div></div>
+    <div class="rf-kpi"><div class="lab">参与人次</div><div class="val"><?php $n=0; foreach($topics as $t){ $n += count($t['replies'] ?? []); } echo $n; ?> <small>次</small></div><div class="tip">学生回复累计</div></div>
+</div>
+
+<div class="rf-two">
+    <div class="rf-card">
+        <h3>讨论列表</h3>
+        {if condition="$topics"}
+        <ul class="rf-list">
+            {volist name="topics" id="t"}
+            <li>
+                <span class="rf-badge info">第 {$t.week} 周</span>
+                <b>{$t.title}</b>
+                <div class="rf-muted">{$t.content|default='（无补充说明）'}</div>
+                <div class="rf-muted">发起于 {$t.created_at} · 回复 <?php echo count($t['replies'] ?? []); ?> 条</div>
+                {if condition="$t.replies"}
+                <div style="margin-top:8px;padding-left:12px;border-left:2px solid rgba(255,255,255,.15);">
+                    {volist name="t.replies" id="r"}
+                    <div style="margin:6px 0;">
+                        <span class="rf-badge gray">{$r.name}</span> {$r.content}
+                        <span class="rf-muted">· {$r.created_at}</span>
+                    </div>
+                    {/volist}
+                </div>
+                {/if}
+            </li>
+            {/volist}
+        </ul>
+        {else /}
+        <p class="rf-note">暂无讨论主题。</p>
+        {/if}
+    </div>
+
+    <div class="rf-card">
+        <h3>发起讨论</h3>
+        <form class="rf-form" onsubmit="rfSubmit(this,'/admin/cloud/discuss/save',true);return false;">
+            <input type="hidden" name="class_id" value="{$classId}">
+            <div class="rf-field"><label>周次</label><input class="rf-input" type="number" name="week" value="9" min="1" max="20"></div>
+            <div class="rf-field full"><label>讨论主题</label><input class="rf-input" name="title" placeholder="例如：测试用例的边界如何确定？" required></div>
+            <div class="rf-field full"><label>讨论说明（可空）</label><textarea class="rf-textarea" name="content" rows="4" placeholder="给出讨论背景与引导问题"></textarea></div>
+            <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-plus-lg"></i> 发布讨论</button></div>
+        </form>
+    </div>
+</div>
+{/block}

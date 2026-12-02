@@ -1,0 +1,45 @@
+{extend name="student/layout/index" /}
+{block name="title"}评分明细{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">自动化评分 · 评分明细</div>
+    <h2 class="rf-title">{$task.title}</h2>
+    <p class="rf-sub">初评由规则引擎生成，最终成绩以教师复核为准。</p>
+</div>
+
+<div class="rf-toolbar">
+    <a class="rf-btn ghost" href="/student/score"><i class="bi bi-arrow-left"></i> 返回列表</a>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi"><div class="lab">规则初评</div><div class="val">{$task.auto_score} <small>分</small></div></div>
+    <div class="rf-kpi"><div class="lab">教师评分</div><div class="val">{if condition="$task.teacher_score !== null"}{$task.teacher_score}{else /}—{/if} <small>分</small></div></div>
+    <div class="rf-kpi"><div class="lab">最终成绩</div><div class="val hl">{if condition="$task.final_score !== null"}{$task.final_score}{else /}—{/if} <small>分</small></div></div>
+    <div class="rf-kpi"><div class="lab">状态</div><div class="val">{$task.status}</div><div class="tip">{$task.create_time}</div></div>
+</div>
+
+<div class="rf-two">
+    <div class="rf-card">
+        <h3>评分明细</h3>
+        <table class="rf-table">
+            <thead><tr><th>检查项</th><th>满分</th><th>得分</th><th>说明</th></tr></thead>
+            <tbody>
+            {volist name="items" id="it"}
+            <tr>
+                <td>{$it.item}</td>
+                <td class="num">{$it.max_score}</td>
+                <td class="num">{$it.score}</td>
+                <td class="rf-muted">{$it.detail}</td>
+            </tr>
+            {/volist}
+            </tbody>
+        </table>
+    </div>
+    <div class="rf-card">
+        <h3>教师复核</h3>
+        <p class="rf-note">复核人：{if condition="$task.reviewer"}{$task.reviewer}{else /}待复核{/if}</p>
+        <p class="rf-note">复核时间：{if condition="$task.review_time"}{$task.review_time}{else /}—{/if}</p>
+        <p class="rf-note">教师评语：{if condition="$task.review_note"}{$task.review_note}{else /}暂无评语{/if}</p>
+    </div>
+</div>
+{/block}

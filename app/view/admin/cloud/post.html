@@ -1,0 +1,96 @@
+{extend name="admin/layout/index" /}
+{block name="title"}课后作业{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 课后作业</div>
+    <h2 class="rf-title">作业与实验报告</h2>
+</div>
+
+<div class="rf-toolbar">
+    {include file="admin/partials/class_tabs" /}
+    <div class="spacer"></div>
+    <a class="rf-btn" href="/admin/cloud/tier?class_id={$classId}"><i class="bi bi-diagram-3"></i> 分层作业诊断</a>
+</div>
+
+{if condition="$isHistory"}
+<div class="rf-note" style="margin:0 0 14px;">正在查看历史班级记录：{$className} · {$classRemark}。该学期数据仅作留存查看。</div>
+{/if}
+
+<div class="rf-grid g4">
+    <div class="rf-kpi"><div class="lab">已发布作业 / 实验</div><div class="val">{$assignments|count} <small>项</small></div><div class="tip">{$className}</div></div>
+    <div class="rf-kpi"><div class="lab">A 档 · 当面答辩</div><div class="val" style="color:#ff6b6b;">{$tier.A}</div><div class="tip">照抄 AI / 偏低</div></div>
+    <div class="rf-kpi"><div class="lab">B 档 · 换条件题</div><div class="val" style="color:#ffd166;">{$tier.B}</div><div class="tip">机械套用</div></div>
+    <div class="rf-kpi"><div class="lab">C 档 · 企业研究</div><div class="val" style="color:#06d6a0;">{$tier.C}</div><div class="tip">已复核 {$tier.confirmed} 人</div></div>
+</div>
+
+<div class="rf-two">
+    <div class="rf-card">
+        <h3>作业与实验列表</h3>
+        <ul class="rf-list">
+            {volist name="assignments" id="a"}
+            <li>
+                <span class="rf-badge <?php echo $a['type']=='实验报告' ? 'info' : 'gray'; ?>">{$a['type']}</span>
+                <a href="/admin/cloud/assignment?id={$a.id}">{$a.title}</a>
+                <div class="rf-muted">提交 {$a.submits} 份 · 待批 {$a.pending} 份 · 均分 {if condition="$a.avg_score!==null"}{$a.avg_score}{else /}—{/if}</div>
+            </li>
+            {/volist}
+        </ul>
+    </div>
+
+    <div class="rf-card">
+        <h3>发布作业</h3>
+        <form class="rf-form" onsubmit="document.getElementById('assignContent').value=document.getElementById('assignEditor').innerHTML;rfSubmit(this,'/admin/cloud/assignmentSave');return false;">
+            <input type="hidden" name="class_id" value="{$classId}">
+            <div class="rf-field"><label>周次</label><input class="rf-input" type="number" name="week" value="9" min="1" max="20"></div>
+            <div class="rf-field"><label>类型</label>
+                <select class="rf-select" name="type"><option>作业</option><option>实验报告</option></select>
+            </div>
+            <div class="rf-field full"><label>标题</label><input class="rf-input" name="title" placeholder="例如：第 9 周作业：性能测试方案" required></div>
+            <div class="rf-field full"><label>截止时间</label><input class="rf-input" type="datetime-local" name="deadline"></div>
+            <div class="rf-field full"><label>作业要求（富文本）</label>
+                <div class="rf-editor">
+                    <div class="rf-editor-bar">
+                        <button type="button" onclick="document.execCommand('bold')"><b>B</b></button>
+                        <button type="button" onclick="document.execCommand('italic')"><i>I</i></button>
+                        <button type="button" onclick="document.execCommand('underline')"><u>U</u></button>
+                        <button type="button" onclick="document.execCommand('insertUnorderedList')">• 列表</button>
+                        <button type="button" onclick="document.execCommand('createLink',false,prompt('链接地址')||'')">链接</button>
+                        <label class="rf-btn sm ghost" style="margin:0;cursor:pointer;">上传附件
+                            <input type="file" style="display:none;" onchange="assignUpload(this)">
+                        </label>
+                        <span id="assignUploadTip" class="rf-muted"></span>
+                    </div>
+                    <div id="assignEditor" class="rf-editor-body" contenteditable="true" data-placeholder="填写提交内容、评分标准与附件说明"></div>
+                    <textarea name="content" id="assignContent" style="display:none;"></textarea>
+                </div>
+            </div>
+            <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-plus-lg"></i> 发布作业</button></div>
+        </form>
+        <p class="rf-note">支持富文本与附件上传，学生端按原样展示。</p>
+    </div>
+</div>
+{/block}
+{block name="js"}
+<script>
+function assignUpload(input) {
+    if (!input.files || !input.files[0]) return;
+    var tip = document.getElementById('assignUploadTip');
+    tip.textContent = '上传中…';
+    var fd = new FormData();
+    fd.append('file', input.files[0]);
+    fetch('/admin/cloud/upload', { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+            if (d.code === 1 && d.data && d.data.url) {
+                var ed = document.getElementById('assignEditor');
+                ed.innerHTML += '<p><a href="' + d.data.url + '" target="_blank">附件：' + input.files[0].name + '</a></p>';
+                tip.textContent = '已插入附件';
+            } else {
+                tip.textContent = d.msg || '上传失败';
+            }
+            input.value = '';
+        })
+        .catch(function () { tip.textContent = '上传失败'; });
+}
+</script>
+{/block}

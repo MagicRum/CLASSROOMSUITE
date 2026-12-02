@@ -1,0 +1,73 @@
+{extend name="admin/layout/index" /}
+{block name="title"}课程思政矩阵{/block}
+{block name="content"}
+<div class="rf-head">
+    <span class="rf-kicker">课程思政</span>
+    <h2 class="rf-title">知识点 × 三条主线</h2>
+    <p class="rf-sub">思政不单独开课，而是挂在具体知识点的教学环节上；强 / 中 / 弱按“是否有专门案例、讨论环节、仅作业体现”三级判定。</p>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi">
+        <div class="lab">知识点</div>
+        <div class="val">9<small> 个</small></div>
+        <div class="tip">全部纳入思政映射</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">思政主线</div>
+        <div class="val">3<small> 条</small></div>
+        <div class="tip">家国情怀 / 工程伦理 / 科学精神</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">融入点</div>
+        <div class="val hl">27<small> 处</small></div>
+        <div class="tip">9 个知识点 × 3 条主线</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">覆盖率</div>
+        <div class="val">100<small> %</small></div>
+        <div class="tip">每个知识点至少 1 条主线</div>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>映射矩阵</h3>
+    <div class="rf-heat">
+        <div class="h">知识点</div>
+        {volist name="lines" id="ln"}<div class="h">{$ln}</div>{/volist}
+        {volist name="rows" id="r"}
+        <div class="k">
+            {$r.kp.name}
+            <div class="rf-muted" style="font-size:11px;">主挂：{$r.kp.ideology}</div>
+        </div>
+        <div class="c lv{$r.v1}">{if $r.v1 == 3}强{elseif $r.v1 == 2}中{else/}弱{/if}</div>
+        <div class="c lv{$r.v2}">{if $r.v2 == 3}强{elseif $r.v2 == 2}中{else/}弱{/if}</div>
+        <div class="c lv{$r.v3}">{if $r.v3 == 3}强{elseif $r.v3 == 2}中{else/}弱{/if}</div>
+        {/volist}
+    </div>
+    <div class="rf-legend" style="margin-top:14px;">
+        <span><i class="dot" style="background:#A855F7"></i>强关联：有专门案例或讨论环节</span>
+        <span><i class="dot" style="background:#7C3AED;opacity:.55"></i>中关联：结合知识点自然带出</span>
+        <span><i class="dot" style="background:rgba(255,255,255,.15)"></i>弱关联：仅在作业要求中体现</span>
+    </div>
+</div>
+
+<div class="rf-grid g3">
+    <div class="rf-card">
+        <h3>家国情怀</h3>
+        <p class="rf-muted" style="line-height:1.9;margin:0;">在“测试过程模型”“UI 自动化与 CI”“安全测试与合规”中，引入国产工具链（Apifox、Gitee）与《数据安全法》《个人信息保护法》，讨论基础软件自主可控与数据安全责任。</p>
+    </div>
+    <div class="rf-card">
+        <h3>工程伦理</h3>
+        <p class="rf-muted" style="line-height:1.9;margin:0;">在“判定表与场景法”“单元测试与 JUnit”中，用需求歧义与线上事故案例，讨论测试取舍背后的责任边界：漏测的代价由谁承担。</p>
+    </div>
+    <div class="rf-card">
+        <h3>科学精神</h3>
+        <p class="rf-muted" style="line-height:1.9;margin:0;">在“等价类与边界值”“语句与判定覆盖”“性能测试基础”中，强调“覆盖率是证据不是目的”“用数据说话，不凭感觉”，训练可复现、可证伪的工程习惯。</p>
+    </div>
+</div>
+
+<div class="rf-quote">
+    矩阵每学期随知识点修订同步更新；某一格从“中”调到“强”，需要有新增的案例或讨论环节作为依据，不是改个颜色。
+</div>
+{/block}

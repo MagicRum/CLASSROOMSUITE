@@ -1,0 +1,69 @@
+{extend name="student/layout/index" /}
+{block name="title"}课前预习{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 课前预习</div>
+    <h2 class="rf-title">{$className}</h2>
+    <p class="rf-sub">{$classRemark}。阅读预习资源并完成预习测验，带着问题进入课堂。</p>
+</div>
+
+<div class="rf-toolbar">
+    <a class="rf-tab active" href="/student/cloud/pre">课前预习</a>
+    <a class="rf-tab" href="/student/cloud/class">课中互动</a>
+    <a class="rf-tab" href="/student/cloud/discuss">讨论</a>
+    <a class="rf-tab" href="/student/cloud/checkin">签到</a>
+    <a class="rf-tab" href="/student/cloud/post">课后作业</a>
+    <div class="spacer"></div>
+    <a class="rf-btn ghost" href="/student/quiz">全部测验</a>
+</div>
+
+<div class="rf-two">
+    <div class="rf-card">
+        <h3>预习资源</h3>
+        {if condition="$resources"}
+        <ul class="rf-list">
+            {volist name="resources" id="r"}
+            <li>
+                <span class="rf-badge info">第 {$r.week} 周 · {$r.type}</span>
+                {$r.title}
+                <div class="rf-muted">{$r.content}</div>
+                {if condition="$r.url"}<div><a href="{$r.url}" target="_blank">查看材料</a></div>{/if}
+            </li>
+            {/volist}
+        </ul>
+        {else /}
+        <p class="rf-note">本班暂未发布预习资源。</p>
+        {/if}
+    </div>
+
+    <div class="rf-card">
+        <h3>预习测验</h3>
+        {if condition="$quizzes"}
+        <ul class="rf-list">
+            {volist name="quizzes" id="q"}
+            <?php $sub = $quizSubs[(int)$q['id']] ?? null; $expired = $q['deadline'] && strtotime($q['deadline']) < time(); ?>
+            <li>
+                <?php if ($sub): ?><span class="rf-badge ok">已完成</span>
+                <?php elseif ($expired): ?><span class="rf-badge gray">已截止</span>
+                <?php else: ?><span class="rf-badge warn">待作答</span><?php endif; ?>
+                {$q.title}
+                <div class="rf-muted">截止时间：{$q.deadline|default='未设置'}</div>
+                {if condition="$sub"}
+                <div class="rf-muted">得分：{$sub.score} 分 · 提交于 {$sub.submit_time}</div>
+                {/if}
+                <?php if ($sub): ?>
+                <a href="/student/cloud/quiz?id={$q.id}">查看答卷</a>
+                <?php elseif ($expired): ?>
+                <span class="rf-muted">已超过截止时间，无法作答。</span>
+                <?php else: ?>
+                <a href="/student/cloud/quiz?id={$q.id}">去作答</a>
+                <?php endif; ?>
+            </li>
+            {/volist}
+        </ul>
+        {else /}
+        <p class="rf-note">本班暂无预习测验。</p>
+        {/if}
+    </div>
+</div>
+{/block}

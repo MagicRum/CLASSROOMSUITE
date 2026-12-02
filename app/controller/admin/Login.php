@@ -8,9 +8,10 @@ class Login
     public function index()
     {
         $from = input('get.from', '');
-        $from = $from === 'oj' ? 'oj' : '';
+        $from = in_array($from, ['oj', 'study', 'score', 'cloud'], true) ? $from : '';
         if (!empty($_SESSION['admin_id'])) {
-            return redirect($from === 'oj' ? '/admin/oj/problem' : '/admin/dashboard');
+            $target = $from === 'oj' ? '/admin/oj/problem' : ($from ? '/admin/' . $from : '/admin/dashboard');
+            return redirect($target);
         }
         return view('admin/login/index', ['from' => $from]);
     }
@@ -19,7 +20,8 @@ class Login
     {
         $username = trim(input('post.username', ''));
         $password = input('post.password', '');
-        $from     = input('post.from', '') === 'oj' ? 'oj' : '';
+        $from     = input('post.from', '');
+        $from     = in_array($from, ['oj', 'study', 'score', 'cloud'], true) ? $from : '';
 
         if (!$username || !$password) {
             return json(['code' => 0, 'msg' => '用户名和密码不能为空']);
@@ -42,7 +44,8 @@ class Login
             'last_login_ip' => $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0',
         ]);
 
-        return json(['code' => 1, 'msg' => '登录成功', 'url' => $from === 'oj' ? '/admin/oj/problem' : '/admin/dashboard']);
+        $target = $from === 'oj' ? '/admin/oj/problem' : ($from ? '/admin/' . $from : '/admin/dashboard');
+        return json(['code' => 1, 'msg' => '登录成功', 'url' => $target]);
     }
 
     public function logout()

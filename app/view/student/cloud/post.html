@@ -1,0 +1,52 @@
+{extend name="student/layout/index" /}
+{block name="title"}课后作业{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 课后作业</div>
+    <h2 class="rf-title">{$className}</h2>
+    <p class="rf-sub">{$classRemark}。提交作业与实验报告后，系统自动初评，教师复核后计入过程性成绩。</p>
+</div>
+
+<div class="rf-toolbar">
+    <a class="rf-tab" href="/student/cloud/pre">课前预习</a>
+    <a class="rf-tab" href="/student/cloud/class">课中互动</a>
+    <a class="rf-tab" href="/student/cloud/discuss">讨论</a>
+    <a class="rf-tab" href="/student/cloud/checkin">签到</a>
+    <a class="rf-tab active" href="/student/cloud/post">课后作业</a>
+</div>
+
+<div class="rf-card">
+    <h3>作业与实验报告</h3>
+    {if condition="$assignments"}
+    <ul class="rf-list">
+        {volist name="assignments" id="a"}
+        <?php $sub = $subs[(int)$a['id']] ?? null; $expired = $a['deadline'] && strtotime($a['deadline']) < time(); ?>
+        <li style="padding:14px 0;">
+            <span class="rf-badge info">{$a.type} · 第 {$a.week} 周</span>
+            <?php if ($expired): ?><span class="rf-badge gray">已截止</span><?php else: ?><span class="rf-badge ok">进行中</span><?php endif; ?>
+            <b>{$a.title}</b>
+            <div class="rf-muted">{$a.content|raw}</div>
+            <div class="rf-muted">截止时间：{$a.deadline|default='未设置'}</div>
+            <?php if ($sub && $sub['score'] !== null): ?>
+            <div class="rf-muted">已批改：<?php echo $sub['score']; ?> 分 · <?php echo htmlspecialchars((string)$sub['comment']); ?></div>
+            <?php elseif ($sub): ?>
+            <div class="rf-muted">已提交，等待教师批改。提交于 <?php echo $sub['submit_time']; ?></div>
+            <div class="rf-muted">提交内容：<?php echo nl2br(htmlspecialchars((string)$sub['content'])); ?></div>
+            <?php elseif ($expired): ?>
+            <div class="rf-muted">已超过截止时间，无法提交。</div>
+            <?php else: ?>
+            <div class="rf-muted" style="margin-top:8px;">提交后系统自动初评，教师可在「自动化评分」中直接复核。</div>
+            <form class="rf-form" style="margin-top:8px;" onsubmit="rfSubmit(this,'/student/cloud/submitAssignment');return false;">
+                <input type="hidden" name="assignment_id" value="{$a.id}">
+                <div class="rf-field full"><label>提交内容</label><textarea class="rf-textarea" name="content" required placeholder="填写作业说明、用例或报告要点"></textarea></div>
+                <div class="full"><button class="rf-btn" type="submit">提交作业</button></div>
+            </form>
+            <?php endif; ?>
+        </li>
+        {/volist}
+    </ul>
+    {else /}
+    <p class="rf-note">本班暂无作业。</p>
+    {/if}
+</div>
+{/block}

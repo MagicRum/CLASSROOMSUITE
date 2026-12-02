@@ -1,0 +1,135 @@
+{extend name="admin/layout/index" /}
+{block name="title"}AI 设置{/block}
+{block name="content"}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4 class="mb-1">AI 设置</h4>
+        <div class="text-muted small">配置 OpenAI 兼容接口后，学情诊断建议与评分评语将优先调用大模型，失败时自动回退本地规则。</div>
+    </div>
+    <div>
+        {if $aiReady}
+        <span class="badge" style="background:rgba(62,202,99,.15);color:#7FE89A;border:1px solid rgba(62,202,99,.35);padding:6px 10px;">已启用</span>
+        {else /}
+        <span class="badge" style="background:rgba(255,180,0,.12);color:#FFCE6B;border:1px solid rgba(255,180,0,.35);padding:6px 10px;">未启用（本地规则）</span>
+        {/if}
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form id="aiForm">
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="aiEnabled" name="enabled" value="1" {if $conf.enabled}checked{/if}>
+                        <label class="form-check-label" for="aiEnabled">启用大模型增强</label>
+                        <div class="form-text">关闭后仅使用内置规则，不发起任何外部请求。</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Base URL</label>
+                        <input type="text" class="form-control" name="base_url" value="{$conf.base_url}" placeholder="https://api.deepseek.com/v1" required>
+                        <div class="form-text">OpenAI 兼容地址，系统会请求 <code>{base_url}/chat/completions</code></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">模型名称</label>
+                        <input type="text" class="form-control" name="model" value="{$conf.model}" placeholder="deepseek-chat" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">API Key</label>
+                        <input type="password" class="form-control" name="api_key" value="" autocomplete="new-password"
+                               placeholder="{if $hasKey}已保存 {$keyMasked}，留空表示不修改{else /}sk-...{/if}">
+                        <div class="form-text">仅在服务端调用时使用，页面不回显完整 Key。{if $hasKey}当前：{$keyMasked}{/if}</div>
+                    </div>
+
+                    <div class="mb-3" style="max-width:220px;">
+                        <label class="form-label">超时（秒）</label>
+                        <input type="number" class="form-control" name="timeout" min="3" max="120" value="{$conf.timeout}">
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> 保存设置</button>
+                        <button type="button" class="btn btn-outline-secondary" id="btnTest"><i class="bi bi-plug"></i> 测试连接</button>
+                    </div>
+                </form>
+
+                <div id="testResult" class="alert mt-3 d-none" role="alert"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header py-2">快速填入</div>
+            <div class="card-body d-flex flex-column gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary text-start preset"
+                        data-base="https://api.deepseek.com/v1" data-model="deepseek-chat">DeepSeek · deepseek-chat</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary text-start preset"
+                        data-base="https://dashscope.aliyuncs.com/compatible-mode/v1" data-model="qwen-plus">阿里百炼 · qwen-plus</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary text-start preset"
+                        data-base="https://ark.cn-beijing.volces.com/api/v3" data-model="doubao-seed-1-6-250615">火山方舟 · 豆包</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary text-start preset"
+                        data-base="https://api.openai.com/v1" data-model="gpt-4o-mini">OpenAI · gpt-4o-mini</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header py-2">说明</div>
+            <div class="card-body small text-muted" style="line-height:1.9;">
+                <div>· 配置保存后立即生效，无需重启服务。</div>
+                <div>· 调用失败或超时会自动回退本地规则，不影响页面。</div>
+                <div>· Trae 客户端登录态属于 IDE 内部会话，不是通用 API Key，无法直接用于本系统，请填写模型服务商的 Key。</div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="js"}
+<script>
+document.querySelectorAll('.preset').forEach(function (b) {
+    b.addEventListener('click', function () {
+        document.querySelector('input[name="base_url"]').value = b.dataset.base;
+        document.querySelector('input[name="model"]').value = b.dataset.model;
+        var obj = document.getElementById('aiEnabled');
+        if (obj) obj.checked = true;
+    });
+});
+
+function showTest(ok, msg) {
+    var box = document.getElementById('testResult');
+    box.className = 'alert mt-3 ' + (ok ? 'alert-success' : 'alert-danger');
+    box.textContent = msg;
+}
+
+document.getElementById('aiForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var fd = new FormData(this);
+    fd.set('enabled', document.getElementById('aiEnabled').checked ? '1' : '0');
+    fetch('/admin/setting/aiSave', { method: 'POST', body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+            showAlert(d.msg, d.code === 1 ? 'success' : 'danger');
+        });
+});
+
+document.getElementById('btnTest').addEventListener('click', function () {
+    var btn = this;
+    var fd = new FormData(document.getElementById('aiForm'));
+    btn.disabled = true;
+    showTest(true, '正在连接……');
+    fetch('/admin/setting/aiTest', { method: 'POST', body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+            if (d.code === 1) {
+                showTest(true, d.msg + (d.data && d.data.reply ? '：' + d.data.reply : ''));
+            } else {
+                showTest(false, d.msg);
+            }
+        })
+        .catch(function () { showTest(false, '请求失败，请检查服务是否运行'); })
+        .finally(function () { btn.disabled = false; });
+});
+</script>
+{/block}

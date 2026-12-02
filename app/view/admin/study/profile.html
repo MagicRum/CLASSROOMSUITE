@@ -1,0 +1,91 @@
+{extend name="admin/layout/index" /}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">个体学情画像</div>
+    <h2 class="rf-title">{$student.name} <small class="rf-muted" style="font-size:14px;">{$student.student_no} · {$className}</small></h2>
+    <p class="rf-sub">三层画像：知识点掌握度、学习行为特征、能力雷达；下方给出薄弱点与可执行的干预建议。</p>
+</div>
+
+<div class="rf-toolbar">
+    <a class="rf-btn ghost" href="/admin/study?class_id={$student.class_id}"><i class="bi bi-arrow-left"></i> 返回班级</a>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi"><div class="lab">知识点平均掌握度</div><div class="val hl">{$m.avg} <small>分</small></div><div class="tip">共 {$m.kpRows|count} 个知识点</div></div>
+    <div class="rf-kpi"><div class="lab">学习投入度</div><div class="val">{$m.invest} <small>/100</small></div><div class="tip">按周均学习时长折算</div></div>
+    <div class="rf-kpi"><div class="lab">学习节律稳定性</div><div class="val">{$m.rhythm} <small>/100</small></div><div class="tip">周投入波动越小越稳定</div></div>
+    <div class="rf-kpi"><div class="lab">近期趋势</div><div class="val">{$m.trend}</div><div class="tip">后四周与前四周投入对比</div></div>
+</div>
+
+<div class="rf-two">
+    <div class="rf-card">
+        <h3>能力雷达（对应课程目标）</h3>
+        {$radar|raw}
+        <div class="rf-legend">
+            <span><i class="dot" style="background:#A855F7"></i>该生当前达成度</span>
+        </div>
+    </div>
+    <div class="rf-card">
+        <h3>学习数据（周均）</h3>
+        <div class="rf-split"><span class="name">学习时长</span><div class="rf-bar" style="flex:1;"><i style="width:<?php echo min(100, $m['six']['study_min']/120*100); ?>%"></i></div><span class="num">{$m.six.study_min} 分钟</span></div>
+        <div class="rf-split"><span class="name">预习测验</span><div class="rf-bar" style="flex:1;"><i style="width:{$m.six.preview}%"></i></div><span class="num">{$m.six.preview}</span></div>
+        <div class="rf-split"><span class="name">课堂答题</span><div class="rf-bar" style="flex:1;"><i style="width:{$m.six.classroom}%"></i></div><span class="num">{$m.six.classroom}</span></div>
+        <div class="rf-split"><span class="name">作业质量</span><div class="rf-bar" style="flex:1;"><i style="width:{$m.six.homework}%"></i></div><span class="num">{$m.six.homework}</span></div>
+        <div class="rf-split"><span class="name">章节测验</span><div class="rf-bar" style="flex:1;"><i style="width:{$m.six.chapter}%"></i></div><span class="num">{$m.six.chapter}</span></div>
+        <div class="rf-split"><span class="name">实验报告</span><div class="rf-bar" style="flex:1;"><i style="width:{$m.six.experiment}%"></i></div><span class="num">{$m.six.experiment}</span></div>
+    </div>
+</div>
+
+<div class="rf-two">
+    <div class="rf-card">
+        <h3>知识点掌握度</h3>
+        <table class="rf-table">
+            <thead><tr><th>知识点</th><th>模块</th><th>掌握度</th><th>状态</th></tr></thead>
+            <tbody>
+            {volist name="m.kpRows" id="k"}
+            <tr>
+                <td>{$k.name}</td>
+                <td class="rf-muted">{$k.module}</td>
+                <td class="num">{$k.score}</td>
+                <td>{if condition="$k.score<60"}<span class="rf-badge red">薄弱</span>{elseif condition="$k.score<75"/}<span class="rf-badge warn">待巩固</span>{else /}<span class="rf-badge ok">达标</span>{/if}</td>
+            </tr>
+            {/volist}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="rf-card">
+        <h3>诊断建议</h3>
+        <div class="rf-quote" id="advice-box">{$advice}</div>
+        <div class="rf-toolbar" style="margin-top:12px;">
+            <button class="rf-btn ghost" type="button" onclick="genAdvice()"><i class="bi bi-stars"></i> 重新生成建议</button>
+            <span class="rf-note" id="advice-src"><?php echo $aiEnabled ? '已启用大模型增强，未配置时自动使用本地规则' : '当前为本地规则生成（配置 API Key 后可启用大模型）'; ?></span>
+        </div>
+
+        <h3 style="margin-top:20px;">已推送内容</h3>
+        {if condition="$pushes"}
+        <ul class="rf-list">
+            {volist name="pushes" id="p"}
+            <li><span class="rf-badge info">{$p.level}</span> {$p.content} <span class="rf-muted">· {$p.status}</span></li>
+            {/volist}
+        </ul>
+        {else /}
+        <p class="rf-note">暂无推送记录，可在班级驾驶舱按掌握度批量生成。</p>
+        {/if}
+    </div>
+</div>
+
+<script>
+function genAdvice() {
+    rfPost('/admin/study/advice', { student_no: '{$student.student_no}' }).then(function (res) {
+        if (res.code === 1 && res.data) {
+            document.getElementById('advice-box').textContent = res.data.text;
+            document.getElementById('advice-src').textContent = res.data.source === 'llm' ? '已由大模型生成' : '已由本地规则生成';
+            rfMsg('建议已更新');
+        } else {
+            rfMsg(res.msg || '生成失败', false);
+        }
+    });
+}
+</script>
+{/block}

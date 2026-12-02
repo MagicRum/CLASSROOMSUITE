@@ -1,0 +1,44 @@
+{extend name="student/layout/index" /}
+{block name="title"}预习测验{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 预习测验</div>
+    <h2 class="rf-title">{$quiz.title}</h2>
+    <p class="rf-sub">共 {$questions|count} 道单选题。截止时间：{$quiz.deadline|default='未设置'}。提交后系统即时判分。</p>
+</div>
+
+<div class="rf-toolbar">
+    <a class="rf-btn ghost" href="/student/cloud/pre"><i class="bi bi-arrow-left"></i> 返回课前预习</a>
+    {if condition="$submit"}
+    <span class="rf-badge ok">已提交 · {$submit.score} 分 · {$submit.submit_time}</span>
+    {/if}
+    {if condition="$expired"}<span class="rf-badge gray">已截止</span>{/if}
+</div>
+
+<div class="rf-card">
+    <form class="rf-form" onsubmit="rfSubmit(this,'/student/cloud/quizSubmit',false);return false;">
+        <input type="hidden" name="quiz_id" value="{$quiz.id}">
+        {volist name="questions" id="q" key="idx"}
+        <?php $picked = $answers[(int)$q['id']] ?? ''; ?>
+        <div class="rf-field full" style="border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:14px;">
+            <label>{$idx}. {$q.title}</label>
+            <?php foreach (['A' => 'option_a', 'B' => 'option_b', 'C' => 'option_c', 'D' => 'option_d'] as $letter => $field): ?>
+                <?php if (trim((string)$q[$field]) === '') { continue; } ?>
+                <label style="display:block;font-weight:400;margin:4px 0;">
+                    <input type="radio" name="answers[{$q.id}]" value="<?php echo $letter; ?>"
+                        <?php echo strtoupper($picked) === $letter ? 'checked' : ''; ?> <?php echo $expired && !$submit ? 'disabled' : ''; ?>>
+                    <?php echo $letter; ?>. <?php echo htmlspecialchars((string)$q[$field]); ?>
+                </label>
+            <?php endforeach; ?>
+        </div>
+        {/volist}
+        <div class="full">
+            {if condition="$expired && !$submit"}
+            <span class="rf-badge gray">已超过截止时间，无法提交</span>
+            {else /}
+            <button class="rf-btn" type="submit"><i class="bi bi-send-check"></i> 提交测验</button>
+            {/if}
+        </div>
+    </form>
+</div>
+{/block}

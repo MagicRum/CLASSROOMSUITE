@@ -91,6 +91,17 @@
     }
     .system-card:nth-child(1) { animation-delay: .06s; }
     .system-card:nth-child(2) { animation-delay: .12s; }
+    .system-card:nth-child(3) { animation-delay: .18s; }
+    .system-card.wide { grid-column: 1 / -1; }
+    .section-label {
+        display: flex; align-items: center; gap: 14px;
+        margin: 38px 0 18px; font-size: 12px; letter-spacing: 2px;
+        color: var(--jb-text-faint, rgba(255,255,255,.35));
+    }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,.09); }
+    .system-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    html[data-theme="light"] .section-label { color: rgba(17,17,20,.40); }
+    html[data-theme="light"] .section-label::after { background: rgba(17,17,20,.10); }
     .system-card:hover {
         border-color: rgba(168,85,247,.55); background: #1B1B20;
         transform: translateY(-2px);
@@ -145,6 +156,12 @@
         .topbar { margin-bottom: 48px; }
         .hero h1 { font-size: 27px; }
         .system-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 940px) {
+        .system-grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+        .system-grid.three { grid-template-columns: 1fr; }
     }
 </style>
 <link rel="stylesheet" href="/static/css/theme.css">
@@ -210,6 +227,58 @@
             </div>
             <div class="sys-name">在线判题系统</div>
             <div class="sys-desc">代码提交 · 自动评测 · 结果反馈</div>
+            <div class="sys-foot">
+                <span class="sys-tag">已开放</span>
+                <i class="bi bi-arrow-right sys-arrow"></i>
+            </div>
+        </a>
+
+    </div>
+
+    <div class="section-label">课程考核</div>
+    <div class="system-grid three">
+        <a class="system-card" href="/admin/study">
+            <div class="sys-brand">
+                <svg class="sys-glyph" viewBox="0 0 40 40" aria-hidden="true">
+                    <rect x="2" y="2" width="36" height="36" rx="9" fill="#A855F7"/>
+                    <path d="M27.3 12.2A11 11 0 1 0 27.3 27.8" fill="none" stroke="#FFFFFF" stroke-width="4.4"/>
+                </svg>
+                <span class="sys-logo">AIA</span>
+            </div>
+            <div class="sys-name">AI 学情分析</div>
+            <div class="sys-desc">学习数据 · 知识点掌握度 · 能力雷达</div>
+            <div class="sys-foot">
+                <span class="sys-tag">已开放</span>
+                <i class="bi bi-arrow-right sys-arrow"></i>
+            </div>
+        </a>
+
+        <a class="system-card" href="/admin/score">
+            <div class="sys-brand">
+                <svg class="sys-glyph" viewBox="0 0 40 40" aria-hidden="true">
+                    <rect x="2" y="2" width="36" height="36" rx="9" fill="#A855F7"/>
+                    <path d="M27.3 12.2A11 11 0 1 0 27.3 27.8" fill="none" stroke="#FFFFFF" stroke-width="4.4"/>
+                </svg>
+                <span class="sys-logo">AUTO</span>
+            </div>
+            <div class="sys-name">自动化评分</div>
+            <div class="sys-desc">报告与代码初评 · 教师复核 · 全量留痕</div>
+            <div class="sys-foot">
+                <span class="sys-tag">已开放</span>
+                <i class="bi bi-arrow-right sys-arrow"></i>
+            </div>
+        </a>
+
+        <a class="system-card" href="/admin/cloud">
+            <div class="sys-brand">
+                <svg class="sys-glyph" viewBox="0 0 40 40" aria-hidden="true">
+                    <rect x="2" y="2" width="36" height="36" rx="9" fill="#A855F7"/>
+                    <path d="M27.3 12.2A11 11 0 1 0 27.3 27.8" fill="none" stroke="#FFFFFF" stroke-width="4.4"/>
+                </svg>
+                <span class="sys-logo">CLD</span>
+            </div>
+            <div class="sys-name">课程教学云平台</div>
+            <div class="sys-desc">课前预习 · 课中互动 · 课后作业与过程成绩</div>
             <div class="sys-foot">
                 <span class="sys-tag">已开放</span>
                 <i class="bi bi-arrow-right sys-arrow"></i>

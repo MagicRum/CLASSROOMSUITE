@@ -1,0 +1,64 @@
+{extend name="admin/layout/index" /}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">自动化评分系统</div>
+    <h2 class="rf-title">新建评分任务</h2>
+    <p class="rf-sub">粘贴测试报告或代码作业，规则引擎按检查项自动初评；保存后可进入详情页由教师复核。</p>
+</div>
+
+<div class="rf-toolbar">
+    <a class="rf-btn ghost" href="/admin/score"><i class="bi bi-arrow-left"></i> 返回工作台</a>
+</div>
+
+<div class="rf-card">
+    <form class="rf-form" onsubmit="rfSubmit(this,'/admin/score/save',false);return false;">
+        <div class="rf-field"><label>成果类型</label>
+            <select class="rf-select" name="type" id="type" onchange="fillSample()">
+                <option value="report">测试报告</option>
+                <option value="code">代码作业</option>
+            </select>
+        </div>
+        <div class="rf-field"><label>学生</label>
+            <select class="rf-select" name="student_no" required>
+                <option value="">请选择学生</option>
+                {volist name="students" id="s"}
+                <option value="{$s.student_no}">{$s.class_name} · {$s.student_no} {$s.name}</option>
+                {/volist}
+            </select>
+        </div>
+        <div class="rf-field"><label>任务标题（可空）</label><input class="rf-input" name="title" placeholder="例如：登录模块测试报告"></div>
+        <div class="rf-field"><label>文件名（可空）</label><input class="rf-input" name="file_name" placeholder="report_01.md"></div>
+        <div class="rf-field full"><label>待评内容</label><textarea class="rf-textarea" name="content" id="content" required placeholder="粘贴测试报告或代码内容..."></textarea></div>
+        <div class="full">
+            <button class="rf-btn" type="submit"><i class="bi bi-lightning-charge"></i> 开始初评</button>
+            <button class="rf-btn ghost" type="button" onclick="fillSample(true)">填入示例内容</button>
+        </div>
+    </form>
+</div>
+
+<div class="rf-card">
+    <h3>评分规则</h3>
+    <table class="rf-table">
+        <thead><tr><th>测试报告</th><th>分值</th><th>代码作业</th><th>分值</th></tr></thead>
+        <tbody>
+        <tr><td>用例编号 / 前置条件 / 步骤 / 预期结果</td><td>40</td><td>测试框架使用</td><td>25</td></tr>
+        <tr><td>缺陷记录（条数与严重级别）</td><td>35</td><td>断言完整性</td><td>20</td></tr>
+        <tr><td>覆盖率</td><td>20</td><td>异常与边界处理</td><td>20</td></tr>
+        <tr><td>文档结构（目的/范围/环境/结论）</td><td>5</td><td>注释与命名结构</td><td>35</td></tr>
+        </tbody>
+    </table>
+    <p class="rf-note">初评只作为“初筛与留痕”，最终成绩必须经教师复核；分差 ≤5 分记为一致。</p>
+</div>
+
+<script>
+var samples = {
+    report: '软件测试报告\n一、测试目的：验证登录模块的功能正确性与边界处理。\n二、测试范围：账号密码登录、验证码、异常分支。\n三、测试环境：Windows 11 / Chrome 120 / 测试环境 v2.3。\n四、测试用例\n用例编号 TC-001\n前置条件：用户已注册且账号未锁定\n操作步骤：输入正确账号密码并提交\n预期结果：登录成功并跳转首页\n实际结果：与预期一致\nBUG-001：验证码过期后仍可登录 | 严重级别：严重 | 复现步骤：等待验证码过期后提交\nBUG-002：连续错误 5 次未锁定 | 严重级别：一般 | 复现步骤：连续输入错误密码\n五、覆盖率：86%\n六、测试结论：核心流程通过，遗留缺陷 2 条，修复后回归。',
+    code: '// 登录模块单元测试\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class LoginTest {\n    @Test\n    public void testLoginSuccess() {\n        assertEquals(true, service.login("user", "pass123"));\n    }\n    @Test\n    public void testEmptyPassword() {\n        try { service.login("user", ""); } catch (Exception e) { assertNotNull(e); }\n    }\n}'
+};
+function fillSample(force) {
+    var t = document.getElementById('type').value;
+    var box = document.getElementById('content');
+    if (force || !box.value) { box.value = samples[t]; }
+}
+</script>
+{/block}

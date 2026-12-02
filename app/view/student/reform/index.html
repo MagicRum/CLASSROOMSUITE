@@ -1,0 +1,97 @@
+{extend name="student/layout/index" /}
+{block name="title"}过程留痕{/block}
+{block name="content"}
+<div class="rf-head">
+    <span class="rf-kicker">过程留痕</span>
+    <h2 class="rf-title">AI 使用声明与多元评价</h2>
+    <p class="rf-sub">开放任务允许使用 AI，但须提交使用声明与核验记录；自评与组内互评按量规完成。AI 使用本身不加分也不扣分，评价对象是问题界定、验证质量与责任承担。</p>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi">
+        <div class="lab">教师评价</div>
+        <div class="val">60<small> %</small></div>
+        <div class="tip">口试追问与报告复核</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">学生自评</div>
+        <div class="val">15<small> %</small></div>
+        <div class="tip">对照量规完成自评</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">组内互评</div>
+        <div class="val">15<small> %</small></div>
+        <div class="tip">按任务分工互评</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">系统自动评分</div>
+        <div class="val">10<small> %</small></div>
+        <div class="tip">初筛留痕，教师复核</div>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>提交 AI 使用声明</h3>
+    <form class="rf-form" onsubmit="rfSubmit(this,'/student/reform/aiSubmit');return false;">
+        <div class="rf-field"><label>所属任务</label>
+            <select class="rf-select" name="task">
+                <option>L1 复现型</option>
+                <option selected>L2 迁移型</option>
+                <option>L3 交付型</option>
+                <option>期末真实任务</option>
+            </select>
+        </div>
+        <div class="rf-field"><label>工具</label><input class="rf-input" name="tool" placeholder="ChatGPT / 豆包 / Copilot"></div>
+        <div class="rf-field"><label>版本</label><input class="rf-input" name="version" placeholder="GPT-4o"></div>
+        <div class="rf-field"><label>采纳方式</label>
+            <select class="rf-select" name="adoption">
+                <option>修改采纳</option>
+                <option>直接采纳</option>
+                <option>基于证据修正</option>
+            </select>
+        </div>
+        <div class="rf-field full"><label>用途</label><input class="rf-input" name="purpose" placeholder="例如：生成接口用例初稿、解释报错" required></div>
+        <div class="rf-field full"><label>关键提示</label><input class="rf-input" name="prompts" placeholder="记录关键提示词或对话要点"></div>
+        <div class="rf-field full"><label>验证依据</label><input class="rf-input" name="verify_basis" placeholder="例如：用 Apifox 逐条执行，删除 4 条冗余用例，补充 2 条并发异常用例" required></div>
+        <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-send"></i> 提交声明</button></div>
+    </form>
+    <p class="rf-note">提交后进入教师核验台账；未声明、未核验或不能解释 AI 产出的，依据量规与学术规范处理。</p>
+</div>
+
+<div class="rf-card">
+    <h3>我的 AI 使用声明</h3>
+    {if condition="$mine"}
+    <ul class="rf-list">
+        {volist name="mine" id="m"}
+        <li>
+            <span class="rf-badge info">{$m.task}</span>
+            <span class="rf-badge <?php echo $m['status']=='已核验' ? 'ok' : 'warn'; ?>">{$m.status}</span>
+            <span class="rf-strong">{$m.tool} {$m.version}</span>
+            <div class="rf-muted" style="margin-top:4px;">用途：{$m.purpose}</div>
+            <div class="rf-muted">验证依据：{$m.verify_basis}</div>
+            {if condition="$m.teacher_note"}<div class="rf-muted">教师意见：{$m.teacher_note}</div>{/if}
+            <div class="rf-muted">{$m.declared_at}</div>
+        </li>
+        {/volist}
+    </ul>
+    {else /}
+    <p class="rf-note">还没有提交记录。完成含 AI 辅助的任务后，请如实填写工具、用途与验证依据。</p>
+    {/if}
+</div>
+
+<div class="rf-card">
+    <h3>自评与组内互评</h3>
+    <form class="rf-form" onsubmit="rfSubmit(this,'/student/reform/evalSubmit');return false;">
+        <div class="rf-field"><label>自评（0—100）</label><input class="rf-input" type="number" name="self" min="0" max="100" step="0.5" value="<?php echo $eval ? (float)$eval['self'] : 80; ?>" required></div>
+        <div class="rf-field"><label>互评对象</label><input class="rf-input" name="peer_name" value="<?php echo $eval ? htmlspecialchars((string)$eval['peer_name'], ENT_QUOTES, 'UTF-8') : ''; ?>" placeholder="同组同学姓名" required></div>
+        <div class="rf-field"><label>互评分数（0—100）</label><input class="rf-input" type="number" name="peer" min="0" max="100" step="0.5" value="<?php echo $eval ? (float)$eval['peer'] : 80; ?>" required></div>
+        <div class="rf-field full"><label>依据说明</label><input class="rf-input" name="note" value="<?php echo $eval ? htmlspecialchars((string)$eval['note'], ENT_QUOTES, 'UTF-8') : ''; ?>" placeholder="对照量规说明分工贡献、协作表现与改进点"></div>
+        <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-check2-circle"></i> 提交自评与互评</button></div>
+    </form>
+    {if condition="$eval"}
+    <p class="rf-note">已提交：自评 {$eval.self} · 互评 {$eval.peer}（{$eval.peer_name}）· {$eval.submitted_at}。教师评分与系统初筛由教师复核后计入总评。</p>
+    {else /}
+    <p class="rf-note">提交后可在本页更新；教师评分与系统自动评分由教师在后台复核录入。</p>
+    {/if}
+</div>
+{/block}

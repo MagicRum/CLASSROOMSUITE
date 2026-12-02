@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{block name="title"}抽题系统{/block}</title>
+    <title>{block name="title"}智慧教学平台{/block}</title>
     <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
@@ -318,8 +318,11 @@
     </style>
     {block name="head"}{/block}
     <link rel="stylesheet" href="/static/css/theme.css?v=2">
+    <link rel="stylesheet" href="/static/css/reform.css?v=1">
+    <link rel="stylesheet" href="/static/css/functional.css?v=2">
     <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('cs-theme')||'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
     <script src="/static/js/theme.js" defer></script>
+    <script src="/static/js/rf.js" defer></script>
 </head>
 <body>
 <div class="container-fluid">
@@ -331,6 +334,7 @@
             $cur = $__seg[1] ?? '';
             $subSeg = $__seg[2] ?? '';
             $isOj = ($cur === 'oj');
+            $module = in_array($cur, ['study', 'score', 'cloud', 'reform', 'account', 'setting'], true) ? $cur : '';
             ?>
             <?php if ($isOj): ?>
             <div class="side-logo">
@@ -355,6 +359,102 @@
             </a>
             <a href="/admin/oj/stats" class="<?php echo $subSeg==='stats' ? 'active' : ''; ?>">
                 <i class="bi bi-bar-chart"></i> 统计分析
+            </a>
+
+            <div class="side-bottom">
+                <a href="/"><i class="bi bi-house"></i> 返回门户</a>
+                <a href="/admin/logout"><i class="bi bi-box-arrow-right"></i> 退出登录</a>
+                <div class="side-producer">软件工程教研室 李嘉哲</div>
+            </div>
+            <?php elseif ($module): ?>
+            <div class="side-logo">
+                <div class="brand-lockup">
+                    <svg class="brand-glyph" viewBox="0 0 40 40" aria-hidden="true">
+                        <rect x="2" y="2" width="36" height="36" rx="9" fill="#A855F7"/>
+                        <path d="M27.3 12.2A11 11 0 1 0 27.3 27.8" fill="none" stroke="#FFFFFF" stroke-width="4.4"/>
+                    </svg>
+                    <span class="logo-wordmark"><?php echo $module==='study' ? 'AIA' : ($module==='score' ? 'AUTO' : ($module==='cloud' ? 'CLD' : ($module==='reform' ? 'TCH' : ($module==='setting' ? 'SYS' : 'CAS')))); ?></span>
+                </div>
+                <div class="logo-name"><?php echo $module==='study' ? 'AI 学情分析' : ($module==='score' ? '自动化评分' : ($module==='cloud' ? '课程教学云平台' : ($module==='reform' ? '课程教学' : ($module==='setting' ? '系统设置' : '账号与密码')))); ?></div>
+            </div>
+
+            <?php if ($module==='study'): ?>
+            <div class="side-section">AI 学情分析</div>
+            <a href="/admin/study" class="<?php echo $subSeg!=='collect' ? 'active' : ''; ?>">
+                <i class="bi bi-activity"></i> 学情驾驶舱
+            </a>
+            <a href="/admin/study/collect" class="<?php echo $subSeg==='collect' ? 'active' : ''; ?>">
+                <i class="bi bi-database-add"></i> 数据采集与导入
+            </a>
+            <?php elseif ($module==='score'): ?>
+            <div class="side-section">自动化评分</div>
+            <a href="/admin/score" class="<?php echo $subSeg!=='create' ? 'active' : ''; ?>">
+                <i class="bi bi-clipboard-check"></i> 评分工作台
+            </a>
+            <a href="/admin/score/create" class="<?php echo $subSeg==='create' ? 'active' : ''; ?>">
+                <i class="bi bi-file-earmark-plus"></i> 新建评分
+            </a>
+            <?php elseif ($module==='cloud'): ?>
+            <div class="side-section">课程教学云平台</div>
+            <a href="/admin/cloud" class="<?php echo !in_array($subSeg, ['pre','quiz','classroom','post','tier','session','grade','assignment','discuss','checkin']) ? 'active' : ''; ?>">
+                <i class="bi bi-cloud"></i> 平台总览
+            </a>
+            <a href="/admin/cloud/pre" class="<?php echo in_array($subSeg, ['pre','quiz']) ? 'active' : ''; ?>">
+                <i class="bi bi-journal-text"></i> 课前准备
+            </a>
+            <a href="/admin/cloud/classroom" class="<?php echo in_array($subSeg, ['classroom','session','discuss','checkin']) ? 'active' : ''; ?>">
+                <i class="bi bi-chat-dots"></i> 课中互动
+            </a>
+            <a href="/admin/cloud/post" class="<?php echo in_array($subSeg, ['post','assignment','tier']) ? 'active' : ''; ?>">
+                <i class="bi bi-journal-check"></i> 课后作业
+            </a>
+            <a href="/admin/cloud/grade" class="<?php echo $subSeg==='grade' ? 'active' : ''; ?>">
+                <i class="bi bi-calculator"></i> 过程性成绩
+            </a>
+            <?php elseif ($module==='reform'): ?>
+            <div class="side-section">课程教学</div>
+            <a href="/admin/reform/content" class="<?php echo $subSeg==='content' ? 'active' : ''; ?>">
+                <i class="bi bi-journal-text"></i> 课程内容
+            </a>
+            <a href="/admin/reform/practice" class="<?php echo $subSeg==='practice' ? 'active' : ''; ?>">
+                <i class="bi bi-tools"></i> 实践任务
+            </a>
+            <a href="/admin/reform/data" class="<?php echo $subSeg==='data' ? 'active' : ''; ?>">
+                <i class="bi bi-diagram-2"></i> 学习数据
+            </a>
+            <a href="/admin/reform/evaluation" class="<?php echo $subSeg==='evaluation' ? 'active' : ''; ?>">
+                <i class="bi bi-clipboard-data"></i> 课程评价
+            </a>
+            <a href="/admin/reform/ideology" class="<?php echo $subSeg==='ideology' ? 'active' : ''; ?>">
+                <i class="bi bi-bank"></i> 课程思政
+            </a>
+            <div class="side-section">过程留痕</div>
+            <a href="/admin/reform/ai" class="<?php echo $subSeg==='ai' ? 'active' : ''; ?>">
+                <i class="bi bi-robot"></i> AI 使用声明
+            </a>
+            <a href="/admin/reform/speech" class="<?php echo $subSeg==='speech' ? 'active' : ''; ?>">
+                <i class="bi bi-mic"></i> 章节演讲
+            </a>
+            <a href="/admin/reform/review" class="<?php echo $subSeg==='review' ? 'active' : ''; ?>">
+                <i class="bi bi-code-square"></i> 代码审查纪要
+            </a>
+            <a href="/admin/reform/oral" class="<?php echo $subSeg==='oral' ? 'active' : ''; ?>">
+                <i class="bi bi-stopwatch"></i> 期中口试
+            </a>
+            <a href="/admin/reform/multieval" class="<?php echo $subSeg==='multieval' ? 'active' : ''; ?>">
+                <i class="bi bi-people"></i> 多元评价
+            </a>
+            <?php endif; ?>
+
+            <div class="side-section">系统</div>
+            <a href="/admin/setting" class="<?php echo ($module==='setting' && $subSeg!=='ai') ? 'active' : ''; ?>">
+                <i class="bi bi-gear"></i> 系统设置
+            </a>
+            <a href="/admin/setting/ai" class="<?php echo ($module==='setting' && $subSeg==='ai') ? 'active' : ''; ?>">
+                <i class="bi bi-robot"></i> AI 设置
+            </a>
+            <a href="/admin/account" class="<?php echo $module==='account' ? 'active' : ''; ?>">
+                <i class="bi bi-person-gear"></i> 账号与密码
             </a>
 
             <div class="side-bottom">
@@ -399,8 +499,11 @@
             </a>
 
             <div class="side-section">系统</div>
-            <a href="/admin/setting" class="<?php echo $cur==='setting' ? 'active' : ''; ?>">
+            <a href="/admin/setting" class="<?php echo ($cur==='setting' && $subSeg!=='ai') ? 'active' : ''; ?>">
                 <i class="bi bi-gear"></i> 系统设置
+            </a>
+            <a href="/admin/setting/ai" class="<?php echo ($cur==='setting' && $subSeg==='ai') ? 'active' : ''; ?>">
+                <i class="bi bi-robot"></i> AI 设置
             </a>
 
             <div class="side-bottom">

@@ -1,0 +1,46 @@
+{extend name="admin/layout/index" /}
+{block name="title"}课中互动{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 课中互动</div>
+    <h2 class="rf-title">课堂答题与实时反馈</h2>
+</div>
+
+<div class="rf-toolbar">
+    {include file="admin/partials/class_tabs" /}
+    <div class="spacer"></div>
+    <a class="rf-btn" href="/admin/cloud/session?class_id={$classId}"><i class="bi bi-plus-lg"></i> 发起课堂互动</a>
+</div>
+
+{if condition="$isHistory"}
+<div class="rf-note" style="margin:0 0 14px;">正在查看历史班级记录：{$className} · {$classRemark}。该学期数据仅作留存查看。</div>
+{/if}
+
+<div class="rf-kpi" style="margin-bottom:14px;">
+    <div class="lab">课堂互动次数</div>
+    <div class="val">{$sessions|count} <small>次</small></div>
+    <div class="tip">{$className}</div>
+</div>
+
+<div class="rf-card">
+    <h3>课堂记录</h3>
+    {if condition="$sessions"}
+    <table class="rf-table">
+        <thead><tr><th style="width:12%;">状态</th><th>课堂主题</th><th style="width:16%;">作答人数</th><th style="width:14%;">正确率</th><th style="width:12%;">操作</th></tr></thead>
+        <tbody>
+        {volist name="sessions" id="s"}
+        <tr>
+            <td><span class="rf-badge <?php echo $s['status']=='进行中' ? 'ok' : 'gray'; ?>">{$s.status}</span></td>
+            <td>{$s.title}</td>
+            <td>{$s.responses} 人</td>
+            <td class="num">{if condition="$s.acc!==null"}{$s.acc}%{else /}—{/if}</td>
+            <td><a href="/admin/cloud/session?class_id={$classId}&session_id={$s.id}">进入课堂</a></td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+    {else /}
+    <p class="rf-note">暂无课堂记录，点击“发起课堂互动”开始。</p>
+    {/if}
+</div>
+{/block}

@@ -1,0 +1,55 @@
+{extend name="student/layout/index" /}
+{block name="title"}我的测验{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 我的测验</div>
+    <h2 class="rf-title">{$className} · 测验列表</h2>
+    <p class="rf-sub">选择进行中的测验进入作答，提交后即时判分；已完成的可以查看答卷。</p>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi"><div class="lab">全部测验</div><div class="val">{$quizzes|count} <small>次</small></div></div>
+    <div class="rf-kpi"><div class="lab">已完成</div><div class="val">{$done} <small>次</small></div></div>
+    <div class="rf-kpi"><div class="lab">待作答</div><div class="val hl">{$pending} <small>次</small></div></div>
+    <div class="rf-kpi"><div class="lab">平均得分</div><div class="val">{$avg} <small>分</small></div></div>
+</div>
+
+<div class="rf-card">
+    <h3>测验安排</h3>
+    <table class="rf-table">
+        <thead><tr><th>周次</th><th>测验</th><th>截止时间</th><th>状态</th><th>得分</th><th>操作</th></tr></thead>
+        <tbody>
+        {volist name="quizzes" id="q"}
+        <?php $sub = $subs[(int)$q['id']] ?? null; $expired = $q['deadline'] && strtotime($q['deadline']) < time(); ?>
+        <tr>
+            <td class="num">第 {$q.week} 周</td>
+            <td>{$q.title}</td>
+            <td class="rf-muted">{$q.deadline|default='未设置'}</td>
+            <td>
+                <?php if ($sub): ?><span class="rf-badge ok">已完成</span>
+                <?php elseif ($expired): ?><span class="rf-badge gray">已截止</span>
+                <?php else: ?><span class="rf-badge warn">待作答</span><?php endif; ?>
+            </td>
+            <td class="num"><?php echo $sub ? $sub['score'] : '—'; ?></td>
+            <td>
+                <?php if ($sub): ?>
+                <a class="rf-btn ghost" href="/student/cloud/quiz?id={$q.id}">查看答卷</a>
+                <?php elseif ($expired): ?>
+                <span class="rf-muted">已截止</span>
+                <?php else: ?>
+                <a class="rf-btn" href="/student/cloud/quiz?id={$q.id}">开始作答</a>
+                <?php endif; ?>
+            </td>
+        </tr>
+        {/volist}
+        {if condition="count($quizzes) == 0"}
+        <tr><td colspan="6" class="rf-muted">本班暂未发布测验。</td></tr>
+        {/if}
+        </tbody>
+    </table>
+</div>
+
+<div class="rf-toolbar" style="margin-top:16px;">
+    <a class="rf-btn ghost" href="/student/cloud"><i class="bi bi-arrow-left"></i> 返回云平台</a>
+</div>
+{/block}

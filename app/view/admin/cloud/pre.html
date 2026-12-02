@@ -1,0 +1,44 @@
+{extend name="admin/layout/index" /}
+{block name="title"}课前准备{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 课前准备</div>
+    <h2 class="rf-title">教学资源</h2>
+</div>
+
+<div class="rf-toolbar">
+    {include file="admin/partials/class_tabs" /}
+</div>
+
+{if condition="$isHistory"}
+<div class="rf-note" style="margin:0 0 14px;">正在查看历史班级记录：{$className} · {$classRemark}。该学期数据仅作留存查看。</div>
+{/if}
+
+<div class="rf-grid g2">
+    <div class="rf-kpi"><div class="lab">已发布资源</div><div class="val">{$resources|count} <small>个</small></div><div class="tip">{$className}</div></div>
+</div>
+
+<div class="rf-card">
+    <h3>资源列表</h3>
+    <ul class="rf-list">
+        {volist name="resources" id="r"}
+        <li>
+            <span class="rf-badge gray">第 {$r.week} 周</span>
+            <span class="rf-badge info">{$r.type}</span> {$r.title}
+            <button class="rf-btn sm danger" style="float:right;" type="button" onclick="rfConfirmPost('/admin/cloud/resourceDelete',{id:{$r.id}},'确认删除该资源？')">删除</button>
+        </li>
+        {/volist}
+    </ul>
+    <form class="rf-form" style="margin-top:14px;" onsubmit="rfSubmit(this,'/admin/cloud/resourceSave');return false;">
+        <input type="hidden" name="class_id" value="{$classId}">
+        <div class="rf-field"><label>周次</label><input class="rf-input" type="number" name="week" value="9" min="1" max="20"></div>
+        <div class="rf-field"><label>类型</label>
+            <select class="rf-select" name="type"><option>文档</option><option>视频</option><option>课件</option></select>
+        </div>
+        <div class="rf-field full"><label>标题</label><input class="rf-input" name="title" placeholder="例如：第 9 周预习：测试报告写作" required></div>
+        <div class="rf-field full"><label>链接（可空）</label><input class="rf-input" name="url" placeholder="/static/resource/week9.pdf"></div>
+        <div class="rf-field full"><label>说明（可空）</label><input class="rf-input" name="content" placeholder="预习要求与引导问题"></div>
+        <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-plus-lg"></i> 发布资源</button></div>
+    </form>
+</div>
+{/block}

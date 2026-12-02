@@ -1,0 +1,106 @@
+{extend name="admin/layout/index" /}
+{block name="title"}课程评价{/block}
+{block name="content"}
+<div class="rf-head">
+    <span class="rf-kicker">课程评价</span>
+    <h2 class="rf-title">考核权重与评分量规</h2>
+    <p class="rf-sub">过程 40 + 期中 20 + 期末 40。过程性成绩由云平台任务、章节演讲、代码审查、口试与作业记录构成，评分可追溯到具体记录。</p>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi">
+        <div class="lab">过程性考核</div>
+        <div class="val">40<small> %</small></div>
+        <div class="tip">5 项细分，随堂留痕</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">期中口试</div>
+        <div class="val">20<small> %</small></div>
+        <div class="tip">抽题 + 四维量规 + 双评</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">期末真实任务</div>
+        <div class="val">40<small> %</small></div>
+        <div class="tip">真实项目任务与报告</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">评价主体</div>
+        <div class="val">4<small> 类</small></div>
+        <div class="tip">教师、自评、互评、系统初筛</div>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>评价主体构成</h3>
+    <div class="rf-grid g4" style="margin-top:8px;">
+        <div class="rf-kpi">
+            <div class="lab">教师评价</div>
+            <div class="val">60<small> %</small></div>
+            <div class="tip">口试追问与报告复核</div>
+        </div>
+        <div class="rf-kpi">
+            <div class="lab">学生自评</div>
+            <div class="val">15<small> %</small></div>
+            <div class="tip">对照量规完成自评</div>
+        </div>
+        <div class="rf-kpi">
+            <div class="lab">小组互评</div>
+            <div class="val">15<small> %</small></div>
+            <div class="tip">按任务分工互评</div>
+        </div>
+        <div class="rf-kpi">
+            <div class="lab">系统自动评分</div>
+            <div class="val">10<small> %</small></div>
+            <div class="tip">初筛留痕，教师复核计入</div>
+        </div>
+    </div>
+    <p class="rf-muted" style="margin-top:12px;">学生提交入口：<a href="/student/reform">过程留痕</a>；教师汇总入口：<a href="/admin/reform/multieval">多元评价</a>。</p>
+</div>
+
+<div class="rf-card">
+    <h3>考核权重与证据来源</h3>
+    <table class="rf-table">
+        <thead><tr><th style="width:24%;">考核项</th><th style="width:10%;">权重</th><th style="width:10%;">类别</th><th>证据来源</th></tr></thead>
+        <tbody>
+        {volist name="items" id="a"}
+        <tr>
+            <td style="color:#fff;">{$a.item}</td>
+            <td class="num">{$a.weight}%</td>
+            <td>
+                {if $a.kind == '过程'}<span class="rf-badge info">过程</span>
+                {elseif $a.kind == '期中'}<span class="rf-badge warn">期中</span>
+                {else /}<span class="rf-badge ok">期末</span>{/if}
+            </td>
+            <td class="rf-muted">{$a.evidence}</td>
+        </tr>
+        {/volist}
+        <tr class="total"><td>合计</td><td>100%</td><td colspan="2">过程 40% + 期中 20% + 期末 40%</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="rf-card">
+    <h3>期中口试：评分量规</h3>
+    <table class="rf-table">
+        <thead><tr><th style="width:18%;">评分维度</th><th>观察点</th><th style="width:26%;">记录方式</th></tr></thead>
+        <tbody>
+            <tr><td style="color:#fff;">测试设计</td><td class="rf-muted">等价类、边界值与组合覆盖的取舍是否合理</td><td>抽题作答与追问</td></tr>
+            <tr><td style="color:#fff;">问题分析</td><td class="rf-muted">能否定位根因，区分环境问题与真实缺陷</td><td>缺陷单与审查纪要</td></tr>
+            <tr><td style="color:#fff;">证据运用</td><td class="rf-muted">用例执行结果、日志与截图是否支撑结论</td><td>云平台任务提交</td></tr>
+            <tr><td style="color:#fff;">表达应变</td><td class="rf-muted">3 分钟准备、8 分钟作答、追问应答是否清晰</td><td>两位教师独立评分</td></tr>
+        </tbody>
+    </table>
+    <p class="rf-note">口试现场计时与双评记录见 <a href="/admin/reform/oral">期中口试</a>；同一学生的双评取平均值计入期中成绩。</p>
+</div>
+
+<div class="rf-grid g2">
+    <a class="rf-card" href="/admin/reform/multieval" style="text-decoration:none;">
+        <h3>多元评价汇总</h3>
+        <p class="rf-muted">教师 60% + 自评 15% + 互评 15% + 系统 10%，按学生汇总加权。</p>
+    </a>
+    <a class="rf-card" href="/admin/reform/oral" style="text-decoration:none;">
+        <h3>期中口试工作台</h3>
+        <p class="rf-muted">3 分钟准备 + 8 分钟作答计时，抽题与双评逐人留痕。</p>
+    </a>
+</div>
+{/block}

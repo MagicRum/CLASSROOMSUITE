@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{block name="title"}抽题系统{/block}</title>
+    <title>{block name="title"}课程教学学生端{/block}</title>
     <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
@@ -238,8 +238,11 @@
     </style>
     {block name="head"}{/block}
     <link rel="stylesheet" href="/static/css/theme.css?v=2">
+    <link rel="stylesheet" href="/static/css/reform.css?v=1">
+    <link rel="stylesheet" href="/static/css/functional.css?v=2">
     <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('cs-theme')||'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
     <script src="/static/js/theme.js" defer></script>
+    <script src="/static/js/rf.js" defer></script>
 </head>
 <body>
 <div class="container-fluid">
@@ -287,11 +290,31 @@
                         <rect x="2" y="2" width="36" height="36" rx="9" fill="#A855F7"/>
                         <path d="M27.3 12.2A11 11 0 1 0 27.3 27.8" fill="none" stroke="#FFFFFF" stroke-width="4.4"/>
                     </svg>
-                    <span class="logo-wordmark">QTS</span>
+                    <span class="logo-wordmark">CTS</span>
                 </div>
-                <div class="logo-name">抽题系统</div>
+                <div class="logo-name">课程教学 · 学生端</div>
             </div>
-            <div class="side-section">学生功能</div>
+            <div class="side-section">学习中心</div>
+            <a href="/student/home" class="<?php echo $cur==='home' ? 'active' : ''; ?>">
+                <i class="bi bi-house-door"></i> 我的首页
+            </a>
+            <a href="/student/study" class="<?php echo $cur==='study' ? 'active' : ''; ?>">
+                <i class="bi bi-activity"></i> AI 学情画像
+            </a>
+            <a href="/student/score" class="<?php echo $cur==='score' ? 'active' : ''; ?>">
+                <i class="bi bi-clipboard-check"></i> 我的评分
+            </a>
+            <a href="/student/cloud" class="<?php echo $cur==='cloud' ? 'active' : ''; ?>">
+                <i class="bi bi-cloud"></i> 课程教学云平台
+            </a>
+            <a href="/student/quiz" class="<?php echo $cur==='quiz' ? 'active' : ''; ?>">
+                <i class="bi bi-journal-check"></i> 我的测验
+            </a>
+            <a href="/student/reform" class="<?php echo $cur==='reform' ? 'active' : ''; ?>">
+                <i class="bi bi-patch-check"></i> 过程留痕
+            </a>
+
+            <div class="side-section">抽题系统</div>
             <a href="/student/draw" class="<?php echo $cur==='draw' ? 'active' : ''; ?>">
                 <i class="bi bi-shuffle"></i> 随机抽题
             </a>

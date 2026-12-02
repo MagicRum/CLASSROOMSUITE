@@ -1,0 +1,74 @@
+{extend name="admin/layout/index" /}
+{block name="title"}学习满意度问卷{/block}
+{block name="content"}
+<div class="rf-head">
+    <span class="rf-kicker">学习满意度</span>
+    <h2 class="rf-title">五维问卷统计</h2>
+    <p class="rf-sub">2023 级 60 人中回收 58 份有效问卷，回收率 96.7%；Likert 5 级量表，Cronbach’s α = 0.91。</p>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi">
+        <div class="lab">有效问卷</div>
+        <div class="val">58<small> / 60</small></div>
+        <div class="tip">回收率 96.7%</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">五维总均值</div>
+        <div class="val hl">{$avg}<small> / 5</small></div>
+        <div class="tip">Likert 5 级量表</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">Cronbach’s α</div>
+        <div class="val">0.91</div>
+        <div class="tip">＞0.8，信度良好</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">最低维度</div>
+        <div class="val">{$lowest.mean}</div>
+        <div class="tip">{$lowest.dim}，仍高于 4.5</div>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>五个维度得分</h3>
+    {volist name="dims" id="d"}
+    <div class="rf-split">
+        <span class="name">{$d.dim}</span>
+        <div class="rf-bar" style="flex:1;"><i style="width:{$d.w}%"></i></div>
+        <span style="width:52px;text-align:right;color:#C084FC;font-weight:600;">{$d.mean}</span>
+    </div>
+    {/volist}
+    <div class="rf-legend" style="margin-top:10px;">
+        <span>量表：1 = 很不满意，5 = 很满意</span>
+        <span>样本量 n = 58</span>
+        <span>α = 0.91</span>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>逐维明细</h3>
+    <table class="rf-table">
+        <thead><tr><th style="width:30%;">维度</th><th>均值</th><th>样本</th><th>信度 α</th><th>判断</th></tr></thead>
+        <tbody>
+        {volist name="dims" id="d"}
+        <tr>
+            <td>{$d.dim}</td>
+            <td class="num">{$d.mean}</td>
+            <td>{$d.n}</td>
+            <td>{$d.alpha}</td>
+            <td>
+                {if $d.mean >= 4.7}<span class="rf-badge ok">很满意</span>
+                {elseif $d.mean >= 4.5}<span class="rf-badge info">满意</span>
+                {else/}<span class="rf-badge warn">一般</span>{/if}
+            </td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+</div>
+
+<div class="rf-quote">
+    问卷在期末真实任务提交后发放，匿名填写。五维均值为 {$avg}，其中“{$lowest.dim}”相对最低（{$lowest.mean}），已作为下一轮改进项列入教学反思。
+</div>
+{/block}

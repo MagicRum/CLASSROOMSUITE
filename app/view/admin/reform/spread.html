@@ -1,0 +1,66 @@
+{extend name="admin/layout/index" /}
+{block name="title"}成果辐射台账{/block}
+{block name="content"}
+<div class="rf-head">
+    <span class="rf-kicker">成果辐射</span>
+    <h2 class="rf-title">迁移课程、覆盖规模与保障机制</h2>
+    <p class="rf-sub">每一门迁移课程都写清迁移内容、覆盖规模与保障机制，可逐条核查。</p>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi">
+        <div class="lab">迁移课程</div>
+        <div class="val">4<small> 门</small></div>
+        <div class="tip">软件工程专业 4 门课程</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">累计覆盖</div>
+        <div class="val hl">{$total}<small> 人次</small></div>
+        <div class="tip">按人次统计，非去重人数</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">保障机制</div>
+        <div class="val">4<small> 套</small></div>
+        <div class="tip">逐门课程配套</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">迁移内容</div>
+        <div class="val">2<small> 类 / 门</small></div>
+        <div class="tip">教学方法 + 评价方式</div>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>迁移台账</h3>
+    <table class="rf-table">
+        <thead><tr><th style="width:22%;">课程</th><th style="width:22%;">迁移内容</th><th style="width:10%;">覆盖规模</th><th>保障机制</th><th style="width:14%;">学期</th></tr></thead>
+        <tbody>
+        {volist name="items" id="r"}
+        <tr>
+            <td style="color:#fff;">{$r.course}</td>
+            <td>{$r.migrated}</td>
+            <td><span class="rf-badge info">{$r.scale} 人</span></td>
+            <td class="rf-muted">{$r.mechanism}</td>
+            <td class="rf-muted">{$r.term}</td>
+        </tr>
+        {/volist}
+        <tr class="total"><td>合计</td><td>4 门课程</td><td><span class="rf-badge ok">{$total} 人次</span></td><td colspan="2">对应报告表 5-2</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="rf-card">
+    <h3>覆盖规模分布</h3>
+    {volist name="items" id="r"}
+    <div class="rf-split">
+        <span class="name" style="width:200px;">{$r.course}</span>
+        <div class="rf-bar" style="flex:1;"><i style="width:{$r.w}%"></i></div>
+        <span class="num">{$r.scale} 人</span>
+    </div>
+    {/volist}
+</div>
+
+<div class="rf-quote">
+    口径说明：覆盖规模按“人次”统计。同一名学生可同时修读多门被迁移课程，因此 4 门课合计 {$total} 人次，不等于 {$total} 名不同学生；报告正文与表 5-2 均按此口径。
+</div>
+{/block}

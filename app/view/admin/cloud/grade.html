@@ -1,0 +1,36 @@
+{extend name="admin/layout/index" /}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 过程性考核</div>
+    <h2 class="rf-title">过程性成绩（40%）</h2>
+</div>
+
+<div class="rf-toolbar">
+    {include file="admin/partials/class_tabs" /}
+    <div class="spacer"></div>
+    <span class="rf-badge info">过程分均值 {$avg}</span>
+</div>
+
+<div class="rf-card">
+    <h3>成绩明细</h3>
+    <table class="rf-table">
+        <thead><tr><th>学号</th><th>姓名</th><th>课前（10%）</th><th>课中（20%）</th><th>课后（30%）</th><th>阶段测验（40%）</th><th>过程分</th><th>计入总评（×40%）</th><th>周均时长</th></tr></thead>
+        <tbody>
+        {volist name="list" id="s"}
+        <tr>
+            <td>{$s.student_no}</td>
+            <td>{$s.name}</td>
+            <td>{$s.pre}</td>
+            <td>{$s.mid}</td>
+            <td>{$s.post}</td>
+            <td>{$s.chapter}</td>
+            <td class="num">{$s.process}</td>
+            <td class="num">{$s.weighted}</td>
+            <td class="rf-muted">{$s.minutes} 分钟</td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+    <p class="rf-note">课前取预习测验与预习提交；课中取课堂答题与实时互动正确率；课后取作业与实验报告；阶段测验取章节测验。数据缺失时以同类均值兜底。</p>
+</div>
+{/block}

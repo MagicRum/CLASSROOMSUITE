@@ -1,0 +1,74 @@
+{extend name="admin/layout/index" /}
+{block name="title"}云平台总览{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台</div>
+    <h2 class="rf-title">教学环节总览</h2>
+</div>
+
+<div class="rf-toolbar">
+    {include file="admin/partials/class_tabs" /}
+    <div class="spacer"></div>
+    <a class="rf-btn ghost" href="/admin/cloud/grade?class_id={$classId}"><i class="bi bi-calculator"></i> 过程性成绩</a>
+</div>
+
+{if condition="$isHistory"}
+<div class="rf-note" style="margin:0 0 14px;">正在查看历史班级记录：{$className} · {$classRemark}。该学期云平台数据仅作留存查看。</div>
+{/if}
+
+<div class="rf-grid g3">
+    <a class="rf-card" href="/admin/cloud/pre?class_id={$classId}" style="text-decoration:none;">
+        <h3>课前准备</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">{$resources|count} 个资源</div>
+        <p class="rf-muted">课件、阅读材料</p>
+    </a>
+    <a class="rf-card" href="/admin/cloud/quiz?class_id={$classId}" style="text-decoration:none;">
+        <h3>预习测验</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">{$quizzes|count} 次测验</div>
+        <p class="rf-muted">提交人数与平均分</p>
+    </a>
+    <a class="rf-card" href="/admin/cloud/classroom?class_id={$classId}" style="text-decoration:none;">
+        <h3>课中互动</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">{$sessions|count} 次课堂</div>
+        <p class="rf-muted">讨论 {$discussionCount} 个 · 签到 {$checkinCount} 次</p>
+    </a>
+    <a class="rf-card" href="/admin/cloud/post?class_id={$classId}" style="text-decoration:none;">
+        <h3>课后作业</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">{$assignments|count} 项任务</div>
+        <p class="rf-muted">待批 {$pendingGrade} 份 · 分层 A{$tier.A}/B{$tier.B}/C{$tier.C}</p>
+    </a>
+    <a class="rf-card" href="/admin/cloud/discuss?class_id={$classId}" style="text-decoration:none;">
+        <h3>课堂讨论</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">{$discussionCount} 个主题</div>
+        <p class="rf-muted">学生回复 {$replyCount} 条</p>
+    </a>
+    <a class="rf-card" href="/admin/cloud/checkin?class_id={$classId}" style="text-decoration:none;">
+        <h3>课堂签到</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">{$checkinCount} 次签到</div>
+        <p class="rf-muted">进行中 {$checkinActive} 个 · 累计 {$signCount} 人次</p>
+    </a>
+    <a class="rf-card" href="/admin/cloud/grade?class_id={$classId}" style="text-decoration:none;">
+        <h3>过程性成绩</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">40% 权重</div>
+        <p class="rf-muted">按环节汇总学习记录</p>
+    </a>
+</div>
+
+<div class="rf-card">
+    <h3>学习日志（最近）</h3>
+    <table class="rf-table">
+        <thead><tr><th>学生</th><th>行为</th><th>对象</th><th>时长</th><th>时间</th></tr></thead>
+        <tbody>
+        {volist name="logs" id="l"}
+        <tr>
+            <td>{$l.name}<div class="rf-muted">{$l.student_no}</div></td>
+            <td>{$l.action}</td>
+            <td class="rf-muted">{$l.target}</td>
+            <td>{$l.minutes} 分钟</td>
+            <td class="rf-muted">{$l.create_time}</td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+</div>
+{/block}

@@ -1,0 +1,44 @@
+{extend name="student/layout/index" /}
+{block name="title"}我的首页{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">{$className}</div>
+    <h2 class="rf-title">{$student.name}，欢迎回来</h2>
+    <p class="rf-sub">{$classRemark}。三个教学模块相互独立，从下面对应卡片进入。</p>
+</div>
+
+<div class="rf-grid g3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;">
+    <a class="rf-card" href="/student/study" style="display:block;text-decoration:none;color:inherit;">
+        <span class="rf-badge info">AI 学情分析</span>
+        <h3 style="margin-top:12px;">我的学情画像</h3>
+        <p class="rf-note">查看知识点掌握度、学习行为、能力雷达与分层推送任务。</p>
+        <div style="font-size:26px;font-weight:700;margin-top:14px;">{$avg} <small style="font-size:13px;">分</small></div>
+        <div class="rf-muted">知识点平均掌握度</div>
+    </a>
+
+    <a class="rf-card" href="/student/score" style="display:block;text-decoration:none;color:inherit;">
+        <span class="rf-badge info">自动化评分</span>
+        <h3 style="margin-top:12px;">我的评分</h3>
+        <p class="rf-note">查看测试报告与代码作业的规则初评、教师复核与评分明细。</p>
+        <div style="font-size:26px;font-weight:700;margin-top:14px;">{$taskCount} <small style="font-size:13px;">份</small></div>
+        <div class="rf-muted">评分任务 · 待复核 {$pendingTasks} 份</div>
+    </a>
+
+    <a class="rf-card" href="/student/cloud" style="display:block;text-decoration:none;color:inherit;">
+        <span class="rf-badge info">课程教学云平台</span>
+        <h3 style="margin-top:12px;">课堂与作业</h3>
+        <p class="rf-note">预习资源、预习测验、课堂互动、课后作业与实验报告提交。</p>
+        <div style="font-size:26px;font-weight:700;margin-top:14px;">{$submittedCount}/{$assignmentCount}</div>
+        <div class="rf-muted">已提交作业 / 全部作业</div>
+    </a>
+</div>
+
+<div class="rf-card" style="margin-top:18px;">
+    <h3>学习提醒</h3>
+    <ul class="rf-list">
+        <li>学情画像按周更新，薄弱知识点会自动生成分层推送任务，完成后可在画像页查看状态。</li>
+        <li>评分任务需经教师复核后才计入最终成绩，最终分以教师复核结果为准。</li>
+        <li>云平台作业请尽量在截止时间前提交，已批改的作业不能重复提交。</li>
+    </ul>
+</div>
+{/block}

@@ -1,0 +1,63 @@
+{extend name="admin/layout/index" /}
+{block name="title"}章节演讲{/block}
+{block name="content"}
+<div class="rf-head">
+    <span class="rf-kicker">过程留痕</span>
+    <h2 class="rf-title">章节演讲评分</h2>
+    <p class="rf-sub">每章节结束后布置主题，学生总结并演讲。评分从内容准确性、逻辑结构、表达呈现、问答应变四个维度各 25 分，满分 100，计入过程性考核。</p>
+</div>
+
+<div class="rf-grid g3">
+    <div class="rf-kpi">
+        <div class="lab">已评演讲</div>
+        <div class="val">{$cnt}<small> 人次</small></div>
+        <div class="tip">覆盖全部章节汇报</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">平均分</div>
+        <div class="val hl">{$avg}</div>
+        <div class="tip">四维合计，满分 100</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">85 分以上占比</div>
+        <div class="val">{$highPct}<small> %</small></div>
+        <div class="tip">表达与问答应变表现突出</div>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>录入演讲评分</h3>
+    <form class="rf-form" onsubmit="rfSubmit(this,'/admin/reform/speech/save');return false;">
+        <div class="rf-field"><label>章节</label><input class="rf-input" name="chapter" placeholder="第 2 章 黑盒测试方法" required></div>
+        <div class="rf-field"><label>学号</label><input class="rf-input" name="student_no" placeholder="20241012002" required></div>
+        <div class="rf-field"><label>姓名</label><input class="rf-input" name="name" required></div>
+        <div class="rf-field"><label>演讲日期</label><input class="rf-input" name="date" value="<?php echo date('Y-m-d'); ?>"></div>
+        <div class="rf-field full"><label>演讲主题</label><input class="rf-input" name="topic" placeholder="例如：等价类划分在支付场景的边界取舍"></div>
+        <div class="rf-field"><label>内容准确性（25）</label><input class="rf-input" type="number" name="c1" min="0" max="25" value="20" required></div>
+        <div class="rf-field"><label>逻辑结构（25）</label><input class="rf-input" type="number" name="c2" min="0" max="25" value="20" required></div>
+        <div class="rf-field"><label>表达呈现（25）</label><input class="rf-input" type="number" name="c3" min="0" max="25" value="20" required></div>
+        <div class="rf-field"><label>问答应变（25）</label><input class="rf-input" type="number" name="c4" min="0" max="25" value="20" required></div>
+        <div class="rf-field full"><label>评语</label><input class="rf-input" name="comment" placeholder="案例具体、追问回答有依据"></div>
+        <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-plus-lg"></i> 保存评分</button></div>
+    </form>
+</div>
+
+<div class="rf-card">
+    <h3>演讲评分记录</h3>
+    <table class="rf-table">
+        <thead><tr><th style="width:16%;">章节</th><th style="width:12%;">学生</th><th>主题</th><th style="width:20%;">四维得分</th><th style="width:9%;">总分</th><th>评语</th></tr></thead>
+        <tbody>
+        {volist name="rows" id="r"}
+        <tr>
+            <td>{$r.chapter}<div class="rf-muted">{$r.date}</div></td>
+            <td><span class="rf-strong">{$r.name}</span><div class="rf-muted">{$r.student_no}</div></td>
+            <td>{$r.topic}</td>
+            <td class="rf-muted">内容 {$r.c1} · 逻辑 {$r.c2} · 表达 {$r.c3} · 应答 {$r.c4}</td>
+            <td class="num">{$r.total}</td>
+            <td class="rf-muted">{$r.comment}</td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+</div>
+{/block}

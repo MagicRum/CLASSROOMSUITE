@@ -1,0 +1,76 @@
+{extend name="admin/layout/index" /}
+{block name="title"}课程概览{/block}
+{block name="content"}
+<div class="rf-head">
+    <span class="rf-kicker">课程教学</span>
+    <h2 class="rf-title">《软件质量保证与测试》课程概览</h2>
+    <p class="rf-sub">本系统用于日常教学组织、任务发布与学习过程记录。课程 54 学时、3 学分，覆盖 2021 级与 2023 级各 4 个教学班。</p>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi">
+        <div class="lab">教学班</div>
+        <div class="val">8<small> 个</small></div>
+        <div class="tip">2021 级 4 个班、2023 级 4 个班</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">课程学时</div>
+        <div class="val">54<small> 学时</small></div>
+        <div class="tip">理论 28 学时、实践 26 学时</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">教学环节</div>
+        <div class="val">3<small> 环</small></div>
+        <div class="tip">课前准备、课中互动、课后作业</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">课程考核</div>
+        <div class="val">40 / 20 / 40</div>
+        <div class="tip">过程性 40%、实践 20%、期末 40%</div>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>教学环节</h3>
+    <div class="rf-flow">
+        <div class="rf-step"><b>课前</b>发布资源、预习测验与诊断任务</div>
+        <span class="rf-arrow">→</span>
+        <div class="rf-step"><b>课中</b>随堂答题、章节演讲与代码审查</div>
+        <span class="rf-arrow">→</span>
+        <div class="rf-step"><b>课后</b>分层作业、实验报告与复测</div>
+    </div>
+</div>
+
+<div class="rf-grid g4">
+    <a class="rf-card" href="/admin/reform/content" style="text-decoration:none;">
+        <h3>课程内容</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">知识点与学时</div>
+        <p class="rf-muted">知识点、岗位能力与教材章节对应关系</p>
+    </a>
+    <a class="rf-card" href="/admin/reform/practice" style="text-decoration:none;">
+        <h3>实践任务</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">三级任务</div>
+        <p class="rf-muted">复现、迁移、交付任务的发布与成绩</p>
+    </a>
+    <a class="rf-card" href="/admin/reform/data" style="text-decoration:none;">
+        <h3>学习数据</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">诊断与干预</div>
+        <p class="rf-muted">课前诊断、课中答题、课后复测记录</p>
+    </a>
+    <a class="rf-card" href="/admin/reform/evaluation" style="text-decoration:none;">
+        <h3>课程评价</h3>
+        <div style="font-size:20px;color:#fff;font-weight:700;">评价方案</div>
+        <p class="rf-muted">考核权重、评分量规与证据来源</p>
+    </a>
+</div>
+
+<div class="rf-card">
+    <h3>常用入口</h3>
+    <div class="rf-grid g4" style="margin-bottom:0;">
+        <a class="rf-chip" href="/admin/cloud/pre" style="text-decoration:none;padding:10px 12px;">课前准备与预习测验</a>
+        <a class="rf-chip" href="/admin/cloud/classroom" style="text-decoration:none;padding:10px 12px;">课中互动与随堂答题</a>
+        <a class="rf-chip" href="/admin/cloud/post" style="text-decoration:none;padding:10px 12px;">课后作业与实验报告</a>
+        <a class="rf-chip" href="/admin/reform/ai" style="text-decoration:none;padding:10px 12px;">过程留痕与核验</a>
+    </div>
+</div>
+{/block}

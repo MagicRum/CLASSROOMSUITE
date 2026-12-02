@@ -1,0 +1,95 @@
+{extend name="admin/layout/index" /}
+{block name="title"}AI 使用声明{/block}
+{block name="content"}
+<div class="rf-head">
+    <span class="rf-kicker">过程留痕</span>
+    <h2 class="rf-title">AI 使用声明与核验记录</h2>
+    <p class="rf-sub">开放任务允许使用 AI，但必须说明工具与版本、用途、关键提示、采纳方式与验证依据。教师按“直接采纳 / 修改采纳 / 基于证据修正”分类核验，AI 使用本身不加分也不扣分。</p>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi">
+        <div class="lab">声明总数</div>
+        <div class="val">{$total}<small> 份</small></div>
+        <div class="tip">覆盖三级实践任务</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">待核验</div>
+        <div class="val hl">{$pending}<small> 份</small></div>
+        <div class="tip">教师需核对验证依据</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">核验覆盖率</div>
+        <div class="val">{$verifiedPct}<small> %</small></div>
+        <div class="tip">已核验 / 全部声明</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">直接采纳占比</div>
+        <div class="val">{$directPct}<small> %</small></div>
+        <div class="tip">直接采纳者推送错例反证任务</div>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>录入 AI 使用声明</h3>
+    <form class="rf-form" onsubmit="rfSubmit(this,'/admin/reform/ai/save');return false;">
+        <div class="rf-field"><label>学号</label><input class="rf-input" name="student_no" placeholder="20241012001" required></div>
+        <div class="rf-field"><label>姓名</label><input class="rf-input" name="name" required></div>
+        <div class="rf-field"><label>班级</label><input class="rf-input" name="class_name" value="24本科软工"></div>
+        <div class="rf-field"><label>任务</label>
+            <select class="rf-select" name="task">
+                <option>L1 复现型</option>
+                <option>L2 迁移型</option>
+                <option>L3 交付型</option>
+                <option>期末真实任务</option>
+            </select>
+        </div>
+        <div class="rf-field"><label>工具</label><input class="rf-input" name="tool" placeholder="ChatGPT / 豆包 / Copilot"></div>
+        <div class="rf-field"><label>版本</label><input class="rf-input" name="version" placeholder="GPT-4o"></div>
+        <div class="rf-field full"><label>用途</label><input class="rf-input" name="purpose" placeholder="例如：生成接口用例初稿、解释报错"></div>
+        <div class="rf-field full"><label>关键提示</label><input class="rf-input" name="prompts" placeholder="记录关键提示词或对话要点"></div>
+        <div class="rf-field"><label>采纳方式</label>
+            <select class="rf-select" name="adoption">
+                <option>修改采纳</option>
+                <option>直接采纳</option>
+                <option>基于证据修正</option>
+            </select>
+        </div>
+        <div class="rf-field full"><label>验证依据</label><input class="rf-input" name="verify_basis" placeholder="例如：用 Apifox 逐条执行，删除 4 条冗余用例，补充 2 条并发异常用例"></div>
+        <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-plus-lg"></i> 保存声明</button></div>
+    </form>
+</div>
+
+<div class="rf-card">
+    <h3>声明与核验台账</h3>
+    <table class="rf-table">
+        <thead><tr><th style="width:14%;">学生 / 任务</th><th style="width:20%;">工具与用途</th><th style="width:14%;">采纳方式</th><th style="width:26%;">验证依据</th><th style="width:10%;">状态</th><th>操作</th></tr></thead>
+        <tbody>
+        {volist name="rows" id="r"}
+        <tr>
+            <td><span class="rf-strong">{$r.name}</span> <span class="rf-muted">{$r.student_no}</span><div class="rf-muted">{$r.task}</div></td>
+            <td>{$r.tool} {$r.version}<div class="rf-muted">{$r.purpose}</div></td>
+            <td>
+                {if condition="$r.adoption == '基于证据修正'"}<span class="rf-badge ok">{$r.adoption}</span>
+                {elseif condition="$r.adoption == '修改采纳'"}<span class="rf-badge info">{$r.adoption}</span>
+                {else /}<span class="rf-badge warn">{$r.adoption}</span>{/if}
+            </td>
+            <td class="rf-muted">{$r.verify_basis}</td>
+            <td>
+                {if condition="$r.status == '已核验'"}<span class="rf-badge ok">已核验</span>
+                {elseif condition="$r.status == '待核验'"}<span class="rf-badge warn">待核验</span>
+                {else /}<span class="rf-badge red">{$r.status}</span>{/if}
+                {if condition="$r.teacher_note"}<div class="rf-muted">{$r.teacher_note}</div>{/if}
+            </td>
+            <td>
+                {if condition="$r.status != '已核验'"}
+                <button class="rf-btn sm" type="button" onclick="rfConfirmPost('/admin/reform/aiVerify',{id:{$r.id}},'确认该声明的验证依据完整、分类准确？')">核验</button>
+                {else /}<span class="rf-muted">{$r.verified_at}</span>{/if}
+            </td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+    <p class="rf-note">对“直接采纳且解释不足”者推送 AI 错例反证任务；对“能发现错误但迁移不足”者推送跨情境任务。未声明、未核验、不能解释或违反数据规范，依据量规与学术规范处理。</p>
+</div>
+{/block}

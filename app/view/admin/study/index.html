@@ -1,0 +1,162 @@
+{extend name="admin/layout/index" /}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">AI 学情分析</div>
+    <h2 class="rf-title">学情驾驶舱</h2>
+    <p class="rf-sub">学习数据 → 知识点掌握度 / 学习行为 / 能力雷达 → 诊断、干预、复测与分层推送。</p>
+</div>
+
+<div class="rf-toolbar">
+    {include file="admin/partials/class_tabs" /}
+    <div class="spacer"></div>
+    <a class="rf-btn ghost" href="/admin/study/collect?class_id={$classId}"><i class="bi bi-database-add"></i> 采集数据</a>
+</div>
+{if condition="$isHistory"}
+<div class="rf-note" style="margin:0 0 14px;">正在查看历史班级记录：{$className} · {$classRemark}。该学期数据仅作留存查看。</div>
+{/if}
+
+<div class="rf-grid g4">
+    <div class="rf-kpi"><div class="lab">班级学生</div><div class="val">{$students|count} <small>人</small></div><div class="tip">{$className}</div></div>
+    <div class="rf-kpi"><div class="lab">知识点平均掌握度</div><div class="val hl">{$classAvg} <small>分</small></div><div class="tip">9 个知识点加权</div></div>
+    <div class="rf-kpi"><div class="lab">高风险学生</div><div class="val">{$risk} <small>人</small></div><div class="tip">平均掌握度低于 60 分</div></div>
+    <div class="rf-kpi"><div class="lab">薄弱知识点</div><div class="val">{$weakKps|count} <small>个</small></div><div class="tip">班级均分低于 65 分</div></div>
+</div>
+
+<div class="rf-two">
+    <div class="rf-card">
+        <h3>班级知识点掌握度</h3>
+        {volist name="kpAvg" id="k"}
+        <div class="rf-split">
+            <span class="name" style="width:190px;">{$k.name}</span>
+            <div class="rf-bar <?php echo $k['avg'] < 65 ? 'amber' : ''; ?>" style="flex:1;"><i style="width:{$k.avg}%"></i></div>
+            <span class="num">{$k.avg}</span>
+        </div>
+        {/volist}
+    </div>
+
+    <div class="rf-card">
+        <h3>诊断结论</h3>
+        {if condition="$weakKps"}
+        <p class="rf-note">班级共性疑点集中在以下知识点，建议课前用 10 分钟集中讲解，并安排对应练习：</p>
+        <ul class="rf-list">
+            {volist name="weakKps" id="w"}
+            <li><span class="rf-badge warn">{$w.name}</span> 班级均分 <b>{$w.avg}</b> 分，需重点干预</li>
+            {/volist}
+        </ul>
+        {else /}
+        <p class="rf-note">本班暂无低于 65 分的知识点，可转入分层提升与拓展。</p>
+        {/if}
+        <form class="rf-form" style="margin-top:14px;" onsubmit="rfSubmit(this,'/admin/study/actionSave');return false;">
+            <input type="hidden" name="class_id" value="{$classId}">
+            <div class="rf-field"><label>知识点</label>
+                <select class="rf-select" name="kp_id">
+                    {volist name="kps" id="kp"}<option value="{$kp.id}">{$kp.name}</option>{/volist}
+                </select>
+            </div>
+            <div class="rf-field"><label>周次</label><input class="rf-input" type="number" name="week" value="12" min="1" max="20"></div>
+            <div class="rf-field full"><label>干预措施</label><input class="rf-input" name="action" placeholder="例如：插入 10 分钟等价类对比练习，课后推送 5 道边界值题"></div>
+            <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-plus-lg"></i> 添加干预</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="rf-two">
+    <div class="rf-card">
+        <h3>学生画像列表</h3>
+        <div style="max-height:460px;overflow:auto;">
+            <table class="rf-table">
+                <thead><tr><th>学号</th><th>姓名</th><th>掌握度</th><th>最低知识点</th><th>周均时长</th><th>状态</th><th></th></tr></thead>
+                <tbody>
+                {volist name="students" id="s"}
+                <tr>
+                    <td>{$s.student_no}</td>
+                    <td>{$s.name}</td>
+                    <td class="num">{$s.avg}</td>
+                    <td class="rf-muted">{$s.min}</td>
+                    <td>{$s.minutes} 分钟</td>
+                    <td>
+                        {if condition="$s.level=='高风险'"}<span class="rf-badge red">高风险</span>
+                        {elseif condition="$s.level=='需关注'"/}<span class="rf-badge warn">需关注</span>
+                        {else /}<span class="rf-badge ok">正常</span>{/if}
+                    </td>
+                    <td><a href="/admin/study/profile?student_no={$s.student_no}">画像</a></td>
+                </tr>
+                {/volist}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="rf-card">
+        <h3>干预与复测</h3>
+        {if condition="$actions"}
+        <table class="rf-table">
+            <thead><tr><th>知识点</th><th>措施</th><th>前测</th><th>复测</th><th>操作</th></tr></thead>
+            <tbody>
+            {volist name="actions" id="a"}
+            <tr>
+                <td>{$a.kp_name}<div class="rf-muted">第 {$a.week} 周</div></td>
+                <td style="max-width:230px;">{$a.action}</td>
+                <td class="num">{$a.pre_rate}</td>
+                <td class="num">{if condition="$a.post_rate>0"}{$a.post_rate}{else /}—{/if}</td>
+                <td>
+                    <form class="rf-inline" onsubmit="rfSubmit(this,'/admin/study/actionUpdate');return false;">
+                        <input type="hidden" name="id" value="{$a.id}">
+                        <input class="rf-input" style="width:70px;" type="number" name="post_rate" min="0" max="100" placeholder="复测分">
+                        <button class="rf-btn sm" type="submit">提交</button>
+                    </form>
+                </td>
+            </tr>
+            {/volist}
+            </tbody>
+        </table>
+        <p class="rf-note" style="margin-top:10px;">“诊断—干预—复测”闭环：复测分回填后，前后对比即为干预效果。</p>
+        {else /}
+        <p class="rf-note">暂无干预记录，可在上方添加。</p>
+        {/if}
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>分层推送</h3>
+    <div class="rf-toolbar">
+        <span class="rf-muted">分层规则：</span>
+        <?php foreach ([['基础补学','<35','red'],['基础巩固','35–49','warn'],['概念辨析','50–55','info'],['应用强化','56–60','ok'],['迁移拓展','61–64','gray']] as $lv): ?>
+        <span class="rf-badge <?php echo $lv[2]; ?>"><?php echo $lv[0]; ?> <?php echo $lv[1]; ?></span>
+        <?php endforeach; ?>
+    </div>
+    <div class="rf-toolbar">
+        <span class="rf-badge info">待推送</span>
+        <?php $pending=0; foreach($pushStats as $ps){ if($ps['status']=='待推送') $pending=$ps['n']; } echo $pending; ?> 条
+        &nbsp;·&nbsp;<span class="rf-badge ok">已推送</span>
+        <?php $sent=0; foreach($pushStats as $ps){ if($ps['status']=='已推送') $sent=$ps['n']; } echo $sent; ?> 条
+        &nbsp;·&nbsp;<span class="rf-badge ok">学生已完成</span>
+        <?php $done=0; foreach($pushStats as $ps){ if($ps['status']=='已完成') $done=$ps['n']; } echo $done; ?> 条
+        <div class="spacer"></div>
+        <form onsubmit="rfSubmit(this,'/admin/study/pushGenerate');return false;">
+            <input type="hidden" name="class_id" value="{$classId}">
+            <button class="rf-btn" type="submit"><i class="bi bi-send"></i> 按掌握度生成推送</button>
+        </form>
+    </div>
+    <table class="rf-table">
+        <thead><tr><th>学生</th><th>层级</th><th>推送内容</th><th>依据</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+        {volist name="pushes" id="p"}
+        <tr>
+            <td>{$p.student_name}<div class="rf-muted">{$p.student_no}</div></td>
+            <td><span class="rf-badge <?php echo ['基础补学'=>'red','基础巩固'=>'warn','概念辨析'=>'info','应用强化'=>'ok'][$p['level']] ?? 'gray'; ?>">{$p.level}</span></td>
+            <td>{$p.content}</td>
+            <td class="rf-muted">{$p.reason}</td>
+            <td><span class="rf-badge gray">{$p.status}</span></td>
+            <td>
+                <form onsubmit="rfSubmit(this,'/admin/study/pushStatus');return false;">
+                    <input type="hidden" name="id" value="{$p.id}">
+                    <button class="rf-btn sm ghost" type="submit" name="status" value="已推送">标记已推送</button>
+                </form>
+            </td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+</div>
+{/block}

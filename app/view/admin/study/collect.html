@@ -1,0 +1,86 @@
+{extend name="admin/layout/index" /}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">AI 学情分析 · 数据采集</div>
+    <h2 class="rf-title">学习数据采集</h2>
+    <p class="rf-sub">支持手工录入、CSV 批量导入，以及云平台按接口推送。数据进入后自动参与画像与诊断计算。</p>
+</div>
+
+<div class="rf-toolbar">
+    {include file="admin/partials/class_tabs" /}
+    <div class="spacer"></div>
+    <a class="rf-btn ghost" href="/admin/study?class_id={$classId}"><i class="bi bi-arrow-left"></i> 返回驾驶舱</a>
+</div>
+{if condition="$isHistory"}
+<div class="rf-note" style="margin:0 0 14px;">正在查看历史班级记录：{$className} · {$classRemark}。</div>
+{/if}
+
+<div class="rf-two">
+    <div class="rf-card">
+        <h3>手工录入（按周）</h3>
+        <form class="rf-form" onsubmit="rfSubmit(this,'/admin/study/saveWeekly');return false;">
+            <div class="rf-field full"><label>学生</label>
+                <select class="rf-select" name="student_no" required>
+                    <option value="">请选择学生</option>
+                    {volist name="students" id="s"}
+                    <option value="{$s.student_no}">{$s.class_name} · {$s.student_no} {$s.name}</option>
+                    {/volist}
+                </select>
+            </div>
+            <div class="rf-field"><label>周次</label><input class="rf-input" type="number" name="week" min="1" max="20" value="1" required></div>
+            <div class="rf-field"><label>学习时长（分钟）</label><input class="rf-input" type="number" step="1" name="study_min" value="90"></div>
+            <div class="rf-field"><label>预习测验</label><input class="rf-input" type="number" step="0.1" name="preview" min="0" max="100" value="75"></div>
+            <div class="rf-field"><label>课堂答题</label><input class="rf-input" type="number" step="0.1" name="classroom" min="0" max="100" value="80"></div>
+            <div class="rf-field"><label>作业质量</label><input class="rf-input" type="number" step="0.1" name="homework" min="0" max="100" value="78"></div>
+            <div class="rf-field"><label>章节测验</label><input class="rf-input" type="number" step="0.1" name="chapter" min="0" max="100" value="76"></div>
+            <div class="rf-field"><label>实验报告</label><input class="rf-input" type="number" step="0.1" name="experiment" min="0" max="100" value="80"></div>
+            <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-save"></i> 保存本周数据</button></div>
+        </form>
+        <p class="rf-note">同一学生同一周重复保存会覆盖原记录，便于修正。</p>
+    </div>
+
+    <div class="rf-card">
+        <h3>CSV 批量导入</h3>
+        <form class="rf-form" enctype="multipart/form-data" onsubmit="rfSubmit(this,'/admin/study/import');return false;">
+            <div class="rf-field full"><label>选择 CSV 文件</label><input class="rf-input" type="file" name="file" accept=".csv" required></div>
+            <div class="full">
+                <button class="rf-btn" type="submit"><i class="bi bi-upload"></i> 开始导入</button>
+                <a class="rf-btn ghost" href="/admin/study/template"><i class="bi bi-download"></i> 下载模板</a>
+            </div>
+        </form>
+        <p class="rf-note">列名：student_no, week, study_min, preview, classroom, homework, chapter, experiment。学号不存在或周次非法的行会被跳过。</p>
+
+        <h3 style="margin-top:22px;">接口推送（云平台 → 本系统）</h3>
+        <p class="rf-note">POST <code>/api/study/event</code>，请求头携带 <code>X-Api-Token</code>，令牌：<b>{$apiToken}</b></p>
+        <pre class="rf-pre">{
+  "student_no": "2023001",
+  "week": 9,
+  "type": "weekly",
+  "metrics": {
+    "study_min": 95, "preview": 82, "classroom": 88,
+    "homework": 80, "chapter": 78, "experiment": 84
+  }
+}</pre>
+        <p class="rf-note">推送后写入采集事件表，并同步更新当周学习数据；令牌可在 .env 的 [ai] 段修改。</p>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>最近采集记录</h3>
+    <table class="rf-table">
+        <thead><tr><th>学生</th><th>周次</th><th>学习时长</th><th>预习</th><th>课堂</th><th>作业</th><th>章节</th><th>实验</th><th>来源</th><th>时间</th></tr></thead>
+        <tbody>
+        {volist name="recent" id="r"}
+        <tr>
+            <td>{$r.name}<div class="rf-muted">{$r.student_no}</div></td>
+            <td>第 {$r.week} 周</td>
+            <td>{$r.study_min} 分钟</td>
+            <td>{$r.preview}</td><td>{$r.classroom}</td><td>{$r.homework}</td><td>{$r.chapter}</td><td>{$r.experiment}</td>
+            <td><span class="rf-badge gray">{$r.source}</span></td>
+            <td class="rf-muted">{$r.update_time}</td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+</div>
+{/block}

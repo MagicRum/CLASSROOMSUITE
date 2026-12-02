@@ -1,0 +1,55 @@
+{extend name="admin/layout/index" /}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">账号权限</div>
+    <h2 class="rf-title">账号与密码管理</h2>
+    <p class="rf-sub">管理后台账号、重置密码；当前登录账号可在此修改自己的密码。</p>
+</div>
+
+<div class="rf-two">
+    <div class="rf-card">
+        <h3>管理员账号</h3>
+        <table class="rf-table">
+            <thead><tr><th>账号</th><th>姓名</th><th>最近登录</th><th>操作</th></tr></thead>
+            <tbody>
+            {volist name="admins" id="a"}
+            <tr>
+                <td>{$a.username}{if condition="$a.id==$currentId"} <span class="rf-badge info">当前</span>{/if}</td>
+                <td>{$a.real_name}</td>
+                <td class="rf-muted">{if condition="$a.last_login_time"}{$a.last_login_time}{else /}—{/if}</td>
+                <td>
+                    <form class="rf-inline" onsubmit="rfSubmit(this,'/admin/account/reset');return false;">
+                        <input type="hidden" name="id" value="{$a.id}">
+                        <input class="rf-input" style="width:110px;" type="password" name="password" minlength="6" placeholder="新密码" required>
+                        <button class="rf-btn sm ghost" type="submit">重置</button>
+                    </form>
+                    {if condition="$a.id!=$currentId"}
+                    <button class="rf-btn sm danger" type="button" onclick="rfConfirmPost('/admin/account/delete',{id:{$a.id}},'确认删除该账号？')">删除</button>
+                    {/if}
+                </td>
+            </tr>
+            {/volist}
+            </tbody>
+        </table>
+
+        <h3 style="margin-top:20px;">新增账号</h3>
+        <form class="rf-form" onsubmit="rfSubmit(this,'/admin/account/save');return false;">
+            <div class="rf-field"><label>账号</label><input class="rf-input" name="username" required></div>
+            <div class="rf-field"><label>姓名</label><input class="rf-input" name="real_name"></div>
+            <div class="rf-field"><label>初始密码（≥6 位）</label><input class="rf-input" type="password" name="password" minlength="6" required></div>
+            <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-person-plus"></i> 创建账号</button></div>
+        </form>
+    </div>
+
+    <div class="rf-card">
+        <h3>修改我的密码</h3>
+        <form class="rf-form" onsubmit="rfSubmit(this,'/admin/account/password',false);return false;">
+            <div class="rf-field full"><label>原密码</label><input class="rf-input" type="password" name="old_password" required></div>
+            <div class="rf-field"><label>新密码（≥6 位）</label><input class="rf-input" type="password" name="new_password" minlength="6" required></div>
+            <div class="rf-field"><label>确认新密码</label><input class="rf-input" type="password" name="confirm_password" minlength="6" required></div>
+            <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-shield-lock"></i> 修改密码</button></div>
+        </form>
+        <p class="rf-note">修改成功后会自动退出登录，请使用新密码重新登录。</p>
+    </div>
+</div>
+{/block}

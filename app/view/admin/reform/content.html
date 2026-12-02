@@ -1,0 +1,83 @@
+{extend name="admin/layout/index" /}
+{block name="title"}课程内容{/block}
+{block name="content"}
+<div class="rf-head">
+    <span class="rf-kicker">课程内容</span>
+    <h2 class="rf-title">知识点、岗位能力与教学内容</h2>
+    <p class="rf-sub">课程 54 学时，9 个一级知识点。每个知识点都关联岗位能力、教材章节与教学资源。</p>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi">
+        <div class="lab">一级知识点</div>
+        <div class="val">{$kpCount}<small> 个</small></div>
+        <div class="tip">覆盖测试基础到智能测试</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">课程总学时</div>
+        <div class="val">{$hours}<small> 学时</small></div>
+        <div class="tip">3 学分，含实践 26 学时</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">前沿内容</div>
+        <div class="val hl">{$frontierHours}<small> 学时</small></div>
+        <div class="tip">占 {$frontierPct}%，含智能测试与工程实践</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">岗位能力映射</div>
+        <div class="val">{$mappingCnt}<small> 处</small></div>
+        <div class="tip">强关联 {$strong} 处</div>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>知识点与掌握度（课前诊断 → 课后复测）</h3>
+    <table class="rf-table">
+        <thead>
+        <tr><th style="width:26%;">知识点</th><th>模块</th><th>学时</th><th style="width:26%;">前测 → 后测</th><th style="width:10%;">增幅</th></tr>
+        </thead>
+        <tbody>
+        {volist name="kps" id="k"}
+        <tr>
+            <td style="color:#fff;">{$k.name} {if $k.frontier == 1}<span class="rf-badge info">前沿</span>{/if}</td>
+            <td>{$k.module}</td>
+            <td>{$k.hours}</td>
+            <td>
+                <div class="rf-split" style="margin:0;">
+                    <div class="rf-bar" style="flex:1;"><i style="width:{$k.pre_rate}%"></i></div>
+                    <span class="num">{$k.pre_rate}%</span>
+                    <span style="color:#A855F7;">→</span>
+                    <div class="rf-bar green" style="flex:1;"><i style="width:{$k.post_rate}%"></i></div>
+                    <span class="num">{$k.post_rate}%</span>
+                </div>
+            </td>
+            <td><span class="rf-badge ok">+{:round($k.post_rate - $k.pre_rate, 1)}</span></td>
+        </tr>
+        {/volist}
+        <tr class="total">
+            <td>合计</td>
+            <td>—</td>
+            <td>{$hours}</td>
+            <td colspan="2">前沿 {$frontierHours} 学时 / {$frontierPct}%</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="rf-card">
+    <h3>新增教学内容</h3>
+    <table class="rf-table">
+        <thead><tr><th>模块</th><th>新增内容</th><th>依据</th><th>学时</th><th>占比</th></tr></thead>
+        <tbody>
+        {volist name="newc" id="n"}
+        <tr><td>{$n.module}</td><td>{$n.content}</td><td class="rf-muted">{$n.basis}</td><td>{$n.hours}</td><td><span class="rf-badge info">{$n.pct}</span></td></tr>
+        {/volist}
+        <tr class="total"><td colspan="3">合计</td><td>18</td><td>40%</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="rf-quote">
+    教学内容依据岗位招聘要求、企业调研与技术趋势报告更新；每条新增内容都保留依据与修订记录，按学年归档。
+</div>
+{/block}

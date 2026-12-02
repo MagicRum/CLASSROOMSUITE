@@ -1,0 +1,45 @@
+{extend name="admin/layout/index" /}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 课后</div>
+    <h2 class="rf-title">{$assignment.title}</h2>
+    <p class="rf-sub">{$assignment.type} · 第 {$assignment.week} 周 · 截止 {$assignment.deadline} · {$assignment.content}</p>
+</div>
+
+<div class="rf-toolbar">
+    <a class="rf-btn ghost" href="/admin/cloud?class_id={$assignment.class_id}"><i class="bi bi-arrow-left"></i> 返回平台</a>
+</div>
+
+<div class="rf-grid g3">
+    <div class="rf-kpi"><div class="lab">提交份数</div><div class="val">{$total} <small>份</small></div></div>
+    <div class="rf-kpi"><div class="lab">已批改</div><div class="val">{$graded} <small>份</small></div><div class="tip">待批 <?php echo $total - $graded; ?> 份</div></div>
+    <div class="rf-kpi"><div class="lab">平均分</div><div class="val hl">{$avg}</div><div class="tip">仅统计已批改</div></div>
+</div>
+
+<div class="rf-card">
+    <h3>提交与批改</h3>
+    <table class="rf-table">
+        <thead><tr><th>学生</th><th>提交内容</th><th>提交时间</th><th>分数</th><th>评语</th><th>操作</th></tr></thead>
+        <tbody>
+        {volist name="submissions" id="s"}
+        <tr>
+            <td>{$s.name}<div class="rf-muted">{$s.student_no}</div></td>
+            <td style="max-width:260px;" class="rf-muted">{$s.content}</td>
+            <td class="rf-muted">{$s.submit_time}</td>
+            <td>{if condition="$s.score!==null"}<span class="num">{$s.score}</span>{else /}<span class="rf-badge warn">待批</span>{/if}</td>
+            <td class="rf-muted" style="max-width:180px;">{$s.comment}</td>
+            <td style="min-width:250px;">
+                <form class="rf-inline" onsubmit="rfSubmit(this,'/admin/cloud/submissionGrade');return false;">
+                    <input type="hidden" name="id" value="{$s.id}">
+                    <input class="rf-input" style="width:72px;" type="number" step="0.1" min="0" max="100" name="score" value="{if condition="$s.score!==null"}{$s.score}{/if}" placeholder="分数" required>
+                    <input class="rf-input" style="width:150px;" name="comment" value="{$s.comment}" placeholder="评语">
+                    <button class="rf-btn sm" type="submit">保存</button>
+                </form>
+            </td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+    <p class="rf-note">批改结果计入课后部分，并参与过程性成绩（40%）计算。</p>
+</div>
+{/block}

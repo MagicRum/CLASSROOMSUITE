@@ -1,0 +1,56 @@
+{extend name="admin/layout/index" /}
+{block name="title"}签到{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 课堂签到</div>
+    <h2 class="rf-title">课堂签到</h2>
+</div>
+
+<div class="rf-toolbar">
+    {include file="admin/partials/class_tabs" /}
+</div>
+
+{if condition="$isHistory"}
+<div class="rf-note" style="margin:0 0 14px;">正在查看历史班级记录：{$className} · {$classRemark}。该学期数据仅作留存查看。</div>
+{/if}
+
+<div class="rf-grid g2">
+    <div class="rf-kpi"><div class="lab">签到活动</div><div class="val">{$items|count} <small>次</small></div><div class="tip">{$className}</div></div>
+    <div class="rf-kpi"><div class="lab">累计签到</div><div class="val"><?php $n=0; foreach($items as $c){ $n += count($c['records'] ?? []); } echo $n; ?> <small>人次</small></div><div class="tip">学生签到记录</div></div>
+</div>
+
+<div class="rf-two">
+    <div class="rf-card">
+        <h3>签到记录</h3>
+        {if condition="$items"}
+        <table class="rf-table">
+            <thead><tr><th style="width:14%;">状态</th><th>签到主题</th><th style="width:20%;">开始时间</th><th style="width:10%;">时长</th><th style="width:12%;">签到人数</th></tr></thead>
+            <tbody>
+            {volist name="items" id="c"}
+            <tr>
+                <td><span class="rf-badge <?php echo $c['active'] ? 'ok' : 'gray'; ?>"><?php echo $c['active'] ? '进行中' : '已结束'; ?></span></td>
+                <td>{$c.title}</td>
+                <td>{$c.start}</td>
+                <td>{$c.duration_min} 分钟</td>
+                <td>{$c.signed} 人</td>
+            </tr>
+            {/volist}
+            </tbody>
+        </table>
+        {else /}
+        <p class="rf-note">暂无签到记录，点击右侧发起签到。</p>
+        {/if}
+    </div>
+
+    <div class="rf-card">
+        <h3>发起签到</h3>
+        <form class="rf-form" onsubmit="rfSubmit(this,'/admin/cloud/checkin/save',true);return false;">
+            <input type="hidden" name="class_id" value="{$classId}">
+            <div class="rf-field full"><label>签到主题</label><input class="rf-input" name="title" placeholder="例如：第 9 周课堂签到" required></div>
+            <div class="rf-field"><label>有效时长（分钟）</label><input class="rf-input" type="number" name="duration_min" value="10" min="1" max="120"></div>
+            <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-plus-lg"></i> 发起签到</button></div>
+        </form>
+        <p class="rf-note">签到发起后立即生效，到达时长后自动截止，学生端不再显示签到按钮。</p>
+    </div>
+</div>
+{/block}

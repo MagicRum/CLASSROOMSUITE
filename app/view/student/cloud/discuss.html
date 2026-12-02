@@ -1,0 +1,54 @@
+{extend name="student/layout/index" /}
+{block name="title"}课堂讨论{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 课中讨论</div>
+    <h2 class="rf-title">{$className}</h2>
+    <p class="rf-sub">{$classRemark}。选择一个讨论主题提交你的观点，提交后不可修改。</p>
+</div>
+
+<div class="rf-toolbar">
+    <a class="rf-tab" href="/student/cloud/pre">课前预习</a>
+    <a class="rf-tab" href="/student/cloud/class">课中互动</a>
+    <a class="rf-tab active" href="/student/cloud/discuss">讨论</a>
+    <a class="rf-tab" href="/student/cloud/checkin">签到</a>
+    <a class="rf-tab" href="/student/cloud/post">课后作业</a>
+</div>
+
+<div class="rf-card">
+    <h3>讨论主题</h3>
+    {if condition="$topics"}
+    <ul class="rf-list">
+        {volist name="topics" id="t"}
+        <li>
+            <span class="rf-badge info">第 {$t.week} 周</span>
+            <b>{$t.title}</b>
+            <div class="rf-muted">{$t.content|default='（无补充说明）'}</div>
+            <div class="rf-muted">发起于 {$t.created_at} · 回复 <?php echo count($t['replies'] ?? []); ?> 条</div>
+            {if condition="$t.replies"}
+            <div style="margin-top:8px;padding-left:12px;border-left:2px solid rgba(255,255,255,.15);">
+                {volist name="t.replies" id="r"}
+                <div style="margin:6px 0;">
+                    <span class="rf-badge gray">{$r.name}</span> {$r.content}
+                    <span class="rf-muted">· {$r.created_at}</span>
+                </div>
+                {/volist}
+            </div>
+            {/if}
+            {if condition="$t.replied"}
+            <div class="rf-muted" style="margin-top:6px;"><i class="bi bi-check2"></i> 你已参与该讨论</div>
+            {else /}
+            <form class="rf-inline" style="margin-top:8px;" onsubmit="rfSubmit(this,'/student/cloud/discuss/reply');return false;">
+                <input type="hidden" name="id" value="{$t.id}">
+                <input class="rf-input" name="content" placeholder="写下你的观点" style="flex:1;" required>
+                <button class="rf-btn" type="submit">发布</button>
+            </form>
+            {/if}
+        </li>
+        {/volist}
+    </ul>
+    {else /}
+    <p class="rf-note">暂无讨论主题。</p>
+    {/if}
+</div>
+{/block}

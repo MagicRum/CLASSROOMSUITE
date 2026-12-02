@@ -1,0 +1,94 @@
+{extend name="admin/layout/index" /}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 课中</div>
+    <h2 class="rf-title">课堂互动答题</h2>
+</div>
+
+<div class="rf-toolbar">
+    {include file="admin/partials/class_tabs" /}
+    <div class="spacer"></div>
+    <a class="rf-btn ghost" href="/admin/cloud/classroom?class_id={$classId}"><i class="bi bi-arrow-left"></i> 返回课中互动</a>
+</div>
+
+{if condition="$isHistory"}
+<div class="rf-note" style="margin:0 0 14px;">正在查看历史班级记录：{$className} · {$classRemark}。该学期数据仅作留存查看。</div>
+{/if}
+
+<div class="rf-card">
+    <h3>当前课堂</h3>
+    {if condition="$active"}
+    <p class="rf-strong" style="font-size:15px;line-height:1.8;">{$active.question}</p>
+    <p class="rf-note">{$active.options} · 正确答案 {$active.answer} · {$active.start_time}</p>
+
+    <?php
+    $total = 0; $correct = 0; $counts = [];
+    foreach ($stats as $st) { $total += (int)$st['n']; $counts[$st['answer']] = (int)$st['n'];
+        if ($st['answer'] === $active['answer']) { $correct = (int)$st['n']; } }
+    ?>
+    <div class="rf-grid g3" style="margin-top:14px;">
+        <div class="rf-kpi"><div class="lab">作答人数</div><div class="val">{$total}</div></div>
+        <div class="rf-kpi"><div class="lab">正确率</div><div class="val hl"><?php echo $total ? round($correct / $total * 100, 1) : 0; ?>%</div></div>
+        <div class="rf-kpi"><div class="lab">状态</div><div class="val" style="font-size:18px;">{$active.status}</div></div>
+    </div>
+
+    <?php foreach (['A','B','C','D'] as $opt): $n = $counts[$opt] ?? 0; ?>
+    <div class="rf-split">
+        <span class="name">选项 <?php echo $opt; ?></span>
+        <div class="rf-bar <?php echo $opt === $active['answer'] ? 'green' : ''; ?>" style="flex:1;"><i style="width:<?php echo $total ? round($n / $total * 100, 1) : 0; ?>%"></i></div>
+        <span class="num"><?php echo $n; ?> 人</span>
+    </div>
+    <?php endforeach; ?>
+
+    <form style="margin-top:16px;" onsubmit="rfSubmit(this,'/admin/cloud/sessionEnd');return false;">
+        <input type="hidden" name="id" value="{$active.id}">
+        <button class="rf-btn ghost" type="submit">结束课堂</button>
+    </form>
+
+    <h3 style="margin-top:20px;">最近答题</h3>
+    <table class="rf-table">
+        <thead><tr><th>学生</th><th>作答</th><th>结果</th><th>用时</th></tr></thead>
+        <tbody>
+        {volist name="responses" id="r"}
+        <tr>
+            <td>{$r.name}<div class="rf-muted">{$r.student_no}</div></td>
+            <td>{$r.answer}</td>
+            <td>{if condition="$r.is_correct==1"}<span class="rf-badge ok">正确</span>{else /}<span class="rf-badge red">错误</span>{/if}</td>
+            <td class="rf-muted"><?php echo round($r['response_ms'] / 1000, 1); ?> 秒</td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+    {else /}
+    <p class="rf-note">暂无进行中的课堂，可在下方发起。</p>
+    {/if}
+</div>
+
+<div class="rf-card">
+    <h3>发起课堂</h3>
+    <form class="rf-form" onsubmit="rfSubmit(this,'/admin/cloud/sessionSave',false);return false;">
+        <input type="hidden" name="class_id" value="{$classId}">
+        <div class="rf-field"><label>周次</label><input class="rf-input" type="number" name="week" value="9" min="1" max="20"></div>
+        <div class="rf-field"><label>课堂标题</label><input class="rf-input" name="title" value="第 9 周课堂互动"></div>
+        <div class="rf-field full"><label>题目</label><input class="rf-input" name="question" placeholder="例如：判定表适用于哪类业务规则？" required></div>
+        <div class="rf-field full"><label>选项（用 | 分隔）</label><input class="rf-input" name="options" value="A. 输入域边界|B. 多条件组合规则|C. 代码行数|D. 文档页数"></div>
+        <div class="rf-field"><label>正确答案</label>
+            <select class="rf-select" name="answer"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+        </div>
+        <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-play-circle"></i> 发起课堂</button></div>
+    </form>
+</div>
+
+<div class="rf-card">
+    <h3>历史课堂</h3>
+    <ul class="rf-list">
+        {volist name="sessions" id="s"}
+        <li>
+            <a href="/admin/cloud/session?class_id={$classId}&session_id={$s.id}">{$s.title}</a>
+            <span class="rf-badge <?php echo $s['status']=='进行中' ? 'ok' : 'gray'; ?>">{$s.status}</span>
+            <div class="rf-muted">{$s.responses} 人作答 · 正确率 {if condition="$s.acc!==null"}{$s.acc}%{else /}—{/if}</div>
+        </li>
+        {/volist}
+    </ul>
+</div>
+{/block}

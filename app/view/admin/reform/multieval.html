@@ -1,0 +1,68 @@
+{extend name="admin/layout/index" /}
+{block name="title"}多元评价{/block}
+{block name="content"}
+<div class="rf-head">
+    <span class="rf-kicker">过程留痕</span>
+    <h2 class="rf-title">多元主体评价汇总</h2>
+    <p class="rf-sub">教师评价 60% + 学生自评 15% + 组内互评 15% + 系统自动评分 10%。学生提交自评与互评，教师复核教师评分与系统初筛结果，加权生成总评。</p>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi">
+        <div class="lab">已提交学生</div>
+        <div class="val">{$cnt}<small> 人</small></div>
+        <div class="tip">自评 + 组内互评</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">教师评价</div>
+        <div class="val">60<small> %</small></div>
+        <div class="tip">口试追问与报告复核</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">学生自评 + 互评</div>
+        <div class="val">15 + 15<small> %</small></div>
+        <div class="tip">对照量规与任务分工</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">系统自动评分</div>
+        <div class="val">10<small> %</small></div>
+        <div class="tip">初筛留痕，教师复核计入</div>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>评价汇总与加权</h3>
+    <table class="rf-table">
+        <thead><tr><th style="width:14%;">学生</th><th style="width:10%;">自评 15%</th><th style="width:16%;">互评 15%</th><th style="width:18%;">教师 60%</th><th style="width:16%;">系统 10%</th><th style="width:10%;">加权总评</th><th>备注</th></tr></thead>
+        <tbody>
+        {volist name="rows" id="r"}
+        <tr>
+            <td><span class="rf-strong">{$r.name}</span><div class="rf-muted">{$r.student_no}</div></td>
+            <td class="num">{$r.self}</td>
+            <td>{$r.peer}<div class="rf-muted">互评人：{$r.peer_name}</div></td>
+            <td>
+                <form class="rf-inline" onsubmit="rfSubmit(this,'/admin/reform/multieval/save');return false;">
+                    <input type="hidden" name="id" value="{$r.id}">
+                    <input type="hidden" name="system" value="{$r.system}">
+                    <input class="rf-input" style="width:76px;" type="number" name="teacher" min="0" max="100" step="0.5" value="{$r.teacher}">
+                    <button class="rf-btn sm" type="submit">保存</button>
+                </form>
+            </td>
+            <td>
+                <form class="rf-inline" onsubmit="rfSubmit(this,'/admin/reform/multieval/save');return false;">
+                    <input type="hidden" name="id" value="{$r.id}">
+                    <input type="hidden" name="teacher" value="{$r.teacher}">
+                    <input class="rf-input" style="width:76px;" type="number" name="system" min="0" max="100" step="0.5" value="{$r.system}">
+                    <button class="rf-btn sm" type="submit">保存</button>
+                </form>
+            </td>
+            <td class="num" style="font-size:15px;">{$r.final}</td>
+            <td class="rf-muted">{$r.note}<div>{$r.submitted_at}</div></td>
+        </tr>
+        {/volist}
+        </tbody>
+        <tr class="total"><td>权重</td><td>15%</td><td>15%</td><td>60%</td><td>10%</td><td colspan="2">100%</td></tr>
+    </table>
+    <p class="rf-note">加权公式：教师 × 0.6 + 自评 × 0.15 + 互评 × 0.15 + 系统 × 0.1。系统评分只做初筛与留痕，争议项保留教师复核权，不作终裁。</p>
+</div>
+{/block}

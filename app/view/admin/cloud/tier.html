@@ -1,0 +1,121 @@
+{extend name="admin/layout/index" /}
+{block name="title"}分层作业{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">课程教学云平台 · 分层作业</div>
+    <h2 class="rf-title">分层作业诊断</h2>
+</div>
+
+<div class="rf-toolbar">
+    {include file="admin/partials/class_tabs" /}
+    <div class="spacer"></div>
+    <button class="rf-btn ghost" type="button" onclick="rfConfirmPost('/admin/cloud/tier/reset',{class_id:{$classId}},'清除教师复核，按 AI 初筛重新展示？')">AI 重新初筛</button>
+</div>
+
+{if condition="$isHistory"}
+<div class="rf-note" style="margin:0 0 14px;">正在查看历史班级记录：{$className} · {$classRemark}。</div>
+{/if}
+
+<div class="rf-grid g4">
+    <div class="rf-kpi"><div class="lab">A 档 · 当面答辩</div><div class="val" style="color:#ff6b6b;">{$counts.A}</div><div class="tip">照抄 AI / 均分偏低</div></div>
+    <div class="rf-kpi"><div class="lab">B 档 · 换条件题</div><div class="val" style="color:#ffd166;">{$counts.B}</div><div class="tip">机械套用 / 迁移不足</div></div>
+    <div class="rf-kpi"><div class="lab">C 档 · 企业模块研究</div><div class="val" style="color:#06d6a0;">{$counts.C}</div><div class="tip">掌握扎实</div></div>
+    <div class="rf-kpi"><div class="lab">教师已复核</div><div class="val">{$confirmed}</div><div class="tip">共 {$stats|count} 人</div></div>
+</div>
+
+<div class="rf-grid g3">
+    <?php foreach (['A','B','C'] as $tk):
+        $cls = $tk==='A' ? 'red' : ($tk==='B' ? 'warn' : 'ok');
+        $t = $tasks[$tk] ?? ['title'=>'','content'=>''];
+        $label = $tk==='A' ? 'A 档 · 下节课当面答辩' : ($tk==='B' ? 'B 档 · 更换条件的题' : 'C 档 · 企业脱敏模块研究');
+    ?>
+    <div class="rf-card">
+        <h3><span class="rf-badge <?php echo $cls; ?>"><?php echo $label; ?></span></h3>
+        <form class="rf-form" onsubmit="rfSubmit(this,'/admin/cloud/tier/task');return false;">
+            <input type="hidden" name="class_id" value="{$classId}">
+            <input type="hidden" name="tier" value="<?php echo $tk; ?>">
+            <input type="hidden" id="pub_<?php echo $tk; ?>" name="publish" value="0">
+            <div class="rf-field full"><label>任务标题</label><input class="rf-input" name="title" value="<?php echo htmlspecialchars((string)($t['title'] ?? ''), ENT_QUOTES); ?>" required></div>
+            <div class="rf-field full"><label>任务要求</label><textarea class="rf-textarea" name="content" rows="4"><?php echo htmlspecialchars((string)($t['content'] ?? ''), ENT_QUOTES); ?></textarea></div>
+            <div class="rf-field"><label>周次</label><input class="rf-input" type="number" name="week" value="10" min="1" max="20"></div>
+            <div class="rf-field"><label>截止时间</label><input class="rf-input" type="datetime-local" name="deadline"></div>
+            <div class="full">
+                <button class="rf-btn sm ghost" type="submit" onclick="document.getElementById('pub_<?php echo $tk; ?>').value=0">保存</button>
+                <button class="rf-btn sm" type="submit" onclick="document.getElementById('pub_<?php echo $tk; ?>').value=1">保存并发布</button>
+                <?php if (!empty($t['issued_at'])): ?>
+                    <span class="rf-muted">已于 <?php echo $t['issued_at']; ?> 发布</span>
+                <?php endif; ?>
+            </div>
+        </form>
+    </div>
+    <?php endforeach; ?>
+</div>
+
+<div class="rf-card">
+    <h3>学生分层与历史作业统计</h3>
+    <div style="overflow-x:auto;">
+    <table class="rf-table">
+        <thead><tr>
+            <th>学生</th><th>提交/已批</th><th>均分</th><th>最高/最低</th><th>最近</th><th>趋势</th>
+            <th>AI 风险标记</th><th>AI 建议档</th><th>当前档</th><th>教师复核</th>
+        </tr></thead>
+        <tbody>
+        {volist name="stats" id="s"}
+        <?php $cls = $s['tier']==='A' ? 'red' : ($s['tier']==='B' ? 'warn' : 'ok');
+              $aiCls = $s['ai_tier']==='A' ? 'red' : ($s['ai_tier']==='B' ? 'warn' : 'ok'); ?>
+        <tr>
+            <td>{$s.name}<div class="rf-muted">{$s.student_no}</div></td>
+            <td>{$s.sub_count} / {$s.graded}</td>
+            <td class="num">{if condition="$s.avg!==null"}{$s.avg}{else /}—{/if}</td>
+            <td class="rf-muted">{$s.best} / {$s.worst}</td>
+            <td class="num">{if condition="$s.latest!==null"}{$s.latest}{else /}—{/if}</td>
+            <td>{$s.trend}</td>
+            <td style="max-width:170px;">
+                <?php if (!empty($s['flags'])): foreach ($s['flags'] as $f): ?>
+                    <span class="rf-badge gray"><?php echo $f; ?></span>
+                <?php endforeach; else: ?>—<?php endif; ?>
+            </td>
+            <td><span class="rf-badge <?php echo $aiCls; ?>">{$s.ai_tier} 档</span><div class="rf-muted">{$s.ai_reason}</div></td>
+            <td>
+                <span class="rf-badge <?php echo $cls; ?>">{$s.tier} 档</span>
+                {if condition="$s.teacher_tier"}<div class="rf-muted">已复核：{$s.teacher_note}</div>{/if}
+            </td>
+            <td style="min-width:220px;">
+                <form class="rf-inline" onsubmit="rfSubmit(this,'/admin/cloud/tier/save');return false;">
+                    <input type="hidden" name="class_id" value="{$classId}">
+                    <input type="hidden" name="student_no" value="{$s.student_no}">
+                    <select class="rf-select" name="tier">
+                        <option value="">AI 建议</option>
+                        <option value="A" <?php echo $s['teacher_tier']==='A'?'selected':''; ?>>A 答辩</option>
+                        <option value="B" <?php echo $s['teacher_tier']==='B'?'selected':''; ?>>B 换条件</option>
+                        <option value="C" <?php echo $s['teacher_tier']==='C'?'selected':''; ?>>C 企业研究</option>
+                    </select>
+                    <input class="rf-input" name="note" value="{$s.teacher_note}" placeholder="复核说明">
+                    <button class="rf-btn sm" type="submit">复核</button>
+                </form>
+            </td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>最近作业提交记录</h3>
+    <table class="rf-table">
+        <thead><tr><th>学生</th><th>作业</th><th>分数</th><th>评语</th><th>提交时间</th></tr></thead>
+        <tbody>
+        {volist name="recent" id="r"}
+        <tr>
+            <td>{$r.name}<div class="rf-muted">{$r.student_no}</div></td>
+            <td>{$r.title}</td>
+            <td>{if condition="$r.score!==null"}<span class="num">{$r.score}</span>{else /}<span class="rf-badge warn">待批</span>{/if}</td>
+            <td class="rf-muted" style="max-width:240px;">{$r.comment}</td>
+            <td class="rf-muted">{$r.submit_time}</td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+</div>
+{/block}

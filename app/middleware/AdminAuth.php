@@ -21,7 +21,15 @@ class AdminAuth
             // 从判题管理进入时带上来源，登录后回到判题系统而不是抽题系统
             $path = strtolower(trim($request->pathinfo(), '/'));
             $isOj = strpos($path, 'admin/oj') === 0;
-            return redirect($isOj ? '/admin/login?from=oj' : '/admin/login');
+            if ($isOj) {
+                return redirect('/admin/login?from=oj');
+            }
+            foreach (['study', 'score', 'cloud'] as $module) {
+                if (strpos($path, 'admin/' . $module) === 0) {
+                    return redirect('/admin/login?from=' . $module);
+                }
+            }
+            return redirect('/admin/login');
         }
         return $next($request);
     }

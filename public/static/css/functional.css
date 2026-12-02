@@ -1,0 +1,188 @@
+/* 功能模块（学情/评分/云平台）通用样式，承接改革页面深色风格 */
+.rf-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.rf-form .full { grid-column: 1 / -1; }
+.rf-field label { display: block; font-size: 12px; color: rgba(255,255,255,.45); margin-bottom: 5px; }
+.rf-input, .rf-select, .rf-textarea {
+  width: 100%; padding: 8px 10px; font-size: 13px; color: #fff;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px; outline: none; transition: border-color .15s ease;
+}
+.rf-input:focus, .rf-select:focus, .rf-textarea:focus { border-color: rgba(168,85,247,.6); }
+.rf-select option { background: #1b1b20; color: #fff; }
+.rf-textarea { min-height: 150px; line-height: 1.7; resize: vertical; font-family: Consolas, Monaco, monospace; }
+.rf-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+  border-radius: 8px; border: 1px solid rgba(168,85,247,.45);
+  background: rgba(168,85,247,.16); color: #E9D5FF; font-size: 13px; cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+.rf-btn:hover { background: rgba(168,85,247,.28); border-color: rgba(168,85,247,.7); color: #fff; }
+.rf-btn.ghost { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.14); color: rgba(255,255,255,.75); }
+.rf-btn.ghost:hover { background: rgba(255,255,255,.09); color: #fff; }
+.rf-btn.danger { border-color: rgba(239,68,68,.4); background: rgba(239,68,68,.12); color: #FFA3A3; }
+.rf-btn.sm { padding: 4px 9px; font-size: 12px; }
+.rf-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.rf-toolbar .spacer { flex: 1; }
+.rf-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.rf-tab {
+  padding: 7px 14px; border-radius: 8px; font-size: 13px; text-decoration: none;
+  color: rgba(255,255,255,.55); background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.09);
+}
+.rf-tab.active { color: #fff; background: rgba(168,85,247,.18); border-color: rgba(168,85,247,.45); }
+.rf-tab:hover { color: #fff; text-decoration: none; }
+.rf-two { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 18px; }
+@media (max-width: 1000px) { .rf-two { grid-template-columns: 1fr; } }
+.rf-list { list-style: none; margin: 0; padding: 0; }
+.rf-list li { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13px; color: rgba(255,255,255,.75); }
+.rf-list li:last-child { border-bottom: none; }
+.rf-inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rf-inline .rf-input, .rf-inline .rf-select { width: auto; min-width: 110px; }
+.rf-note { font-size: 12px; color: rgba(255,255,255,.4); line-height: 1.7; }
+.rf-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.rf-kv .item { padding: 10px 12px; border-radius: 9px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07); }
+.rf-kv .item .k { font-size: 11.5px; color: rgba(255,255,255,.4); }
+.rf-kv .item .v { font-size: 16px; font-weight: 600; color: #fff; margin-top: 4px; }
+.rf-pre {
+  white-space: pre-wrap; word-break: break-all; max-height: 420px; overflow: auto;
+  padding: 12px 14px; border-radius: 10px; font-size: 12.5px; line-height: 1.8;
+  color: rgba(255,255,255,.72); background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.07);
+  font-family: Consolas, Monaco, monospace;
+}
+.rf-toast {
+  position: fixed; right: 26px; bottom: 26px; z-index: 9999; max-width: 380px;
+  padding: 12px 16px; border-radius: 10px; font-size: 13px; line-height: 1.6;
+  color: #fff; background: #26262c; border: 1px solid rgba(168,85,247,.45);
+  box-shadow: 0 12px 32px rgba(0,0,0,.45); opacity: 0; transform: translateY(8px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.rf-toast.show { opacity: 1; transform: translateY(0); }
+
+/* ===== 通用辅助 ===== */
+.rf-ok { color: #7FE89A; }
+.rf-bad { color: #FF8FA8; }
+.rf-strong { color: var(--jb-text) !important; }
+.rf-opt { display: block; font-size: 12.5px; color: rgba(255,255,255,.7); margin: 4px 0; }
+
+/* 能力雷达图 */
+.rd-grid { fill: none; stroke: rgba(255,255,255,.12); }
+.rd-axis { stroke: rgba(255,255,255,.12); }
+.rd-area { fill: rgba(168,85,247,.2); stroke: #A855F7; stroke-width: 1.8; }
+.rd-label { fill: rgba(255,255,255,.72); font-size: 12px; }
+.rd-val { fill: #C084FC; font-size: 10px; }
+
+/* =========================================================
+   亮色主题：学情 / 评分 / 云平台（rf-*）与功能表单
+   ========================================================= */
+html[data-theme="light"] .rf-kicker { color: #6D28D9; background: rgba(124,58,237,.08); border-color: rgba(124,58,237,.28); }
+html[data-theme="light"] .rf-title,
+html[data-theme="light"] .rf-h2,
+html[data-theme="light"] .rf-card h3,
+html[data-theme="light"] .rf-card h6 { color: var(--jb-text); }
+html[data-theme="light"] .rf-sub { color: var(--jb-text-dim); }
+html[data-theme="light"] .rf-meta { color: var(--jb-text-faint); }
+
+html[data-theme="light"] .rf-kpi {
+  background: #FFFFFF; border-color: var(--jb-border);
+  box-shadow: 0 2px 10px rgba(17,17,20,.05);
+}
+html[data-theme="light"] .rf-kpi:hover { border-color: rgba(124,58,237,.35); }
+html[data-theme="light"] .rf-kpi .lab { color: var(--jb-text-faint); }
+html[data-theme="light"] .rf-kpi .val { color: var(--jb-text); }
+html[data-theme="light"] .rf-kpi .val small { color: var(--jb-text-faint); }
+html[data-theme="light"] .rf-kpi .val.hl { color: #6D28D9; }
+html[data-theme="light"] .rf-kpi .tip { color: var(--jb-text-faint); }
+
+html[data-theme="light"] .rf-card {
+  background: #FFFFFF; border-color: var(--jb-border);
+  box-shadow: 0 2px 10px rgba(17,17,20,.05);
+}
+html[data-theme="light"] .rf-table th { color: var(--jb-text-faint); border-bottom-color: var(--jb-border); }
+html[data-theme="light"] .rf-table td { color: var(--jb-text); border-bottom-color: rgba(17,17,20,.06); }
+html[data-theme="light"] .rf-table tbody tr:hover td { background: rgba(124,58,237,.05); }
+html[data-theme="light"] .rf-table tr.total td { background: rgba(124,58,237,.08); color: var(--jb-text); }
+html[data-theme="light"] .rf-table .num { color: #6D28D9; }
+
+html[data-theme="light"] .rf-bar { background: rgba(17,17,20,.08); }
+html[data-theme="light"] .rf-split .name { color: var(--jb-text-dim); }
+html[data-theme="light"] .rf-split .num { color: var(--jb-text-faint); }
+
+html[data-theme="light"] .rf-badge.ok { color: #1B7A44; background: rgba(34,160,80,.10); border-color: rgba(34,160,80,.35); }
+html[data-theme="light"] .rf-badge.info { color: #6D28D9; background: rgba(124,58,237,.10); border-color: rgba(124,58,237,.30); }
+html[data-theme="light"] .rf-badge.warn { color: #9A6700; background: rgba(224,160,0,.12); border-color: rgba(224,160,0,.32); }
+html[data-theme="light"] .rf-badge.gray { color: var(--jb-text-dim); background: rgba(17,17,20,.05); border-color: rgba(17,17,20,.12); }
+html[data-theme="light"] .rf-badge.red { color: #B02A37; background: rgba(220,53,69,.09); border-color: rgba(220,53,69,.28); }
+
+html[data-theme="light"] .rf-step { background: rgba(17,17,20,.03); border-color: var(--jb-border); color: var(--jb-text-dim); }
+html[data-theme="light"] .rf-step b { color: var(--jb-text); }
+html[data-theme="light"] .rf-arrow { color: rgba(124,58,237,.7); }
+html[data-theme="light"] .rf-heat .h { color: var(--jb-text-faint); }
+html[data-theme="light"] .rf-heat .k { background: #FFFFFF; border-color: var(--jb-border); color: var(--jb-text); }
+html[data-theme="light"] .rf-heat .k .muted { color: var(--jb-text-faint) !important; }
+html[data-theme="light"] .rf-heat .lv3 { background: rgba(124,58,237,.16); color: #5B21B6; border-color: rgba(124,58,237,.36); }
+html[data-theme="light"] .rf-heat .lv2 { background: rgba(124,58,237,.08); color: #6D28D9; border-color: rgba(124,58,237,.20); }
+html[data-theme="light"] .rf-heat .lv1 { background: rgba(17,17,20,.03); color: var(--jb-text-faint); border-color: var(--jb-border); }
+html[data-theme="light"] .rf-chart .b { background: #C4C4CE; }
+html[data-theme="light"] .rf-chart .b span { color: var(--jb-text-dim); }
+html[data-theme="light"] .rf-chart .x { color: var(--jb-text-faint); }
+html[data-theme="light"] .rf-legend { color: var(--jb-text-dim); }
+html[data-theme="light"] .rf-quote { color: var(--jb-text-dim); background: rgba(124,58,237,.06); }
+html[data-theme="light"] .rf-muted { color: var(--jb-text-faint) !important; }
+html[data-theme="light"] .rf-chip { color: var(--jb-text-dim); background: rgba(17,17,20,.04); border-color: var(--jb-border); }
+html[data-theme="light"] .rf-task .lv { color: #6D28D9; }
+html[data-theme="light"] .rf-task .lv .n { background: rgba(124,58,237,.10); border-color: rgba(124,58,237,.32); color: #6D28D9; }
+html[data-theme="light"] .rf-task .tt { color: var(--jb-text); }
+html[data-theme="light"] .rf-task .meta { color: var(--jb-text-faint); }
+
+html[data-theme="light"] .rf-field label { color: var(--jb-text-faint); }
+html[data-theme="light"] .rf-input,
+html[data-theme="light"] .rf-select,
+html[data-theme="light"] .rf-textarea {
+  color: var(--jb-text); background: #FFFFFF; border-color: #D6D6DE;
+}
+html[data-theme="light"] .rf-input:focus,
+html[data-theme="light"] .rf-select:focus,
+html[data-theme="light"] .rf-textarea:focus { border-color: var(--jb-blue); }
+html[data-theme="light"] .rf-select option { background: #FFFFFF; color: var(--jb-text); }
+html[data-theme="light"] .rf-btn { background: rgba(124,58,237,.09); border-color: rgba(124,58,237,.35); color: #6D28D9; }
+html[data-theme="light"] .rf-btn:hover { background: rgba(124,58,237,.16); border-color: rgba(124,58,237,.6); color: #5B21B6; }
+html[data-theme="light"] .rf-btn.ghost { background: #FFFFFF; border-color: var(--jb-border-strong); color: var(--jb-text-dim); }
+html[data-theme="light"] .rf-btn.ghost:hover { background: rgba(17,17,20,.05); color: var(--jb-text); }
+html[data-theme="light"] .rf-btn.danger { background: rgba(178,59,54,.08); border-color: rgba(178,59,54,.35); color: #B23B36; }
+html[data-theme="light"] .rf-tab { color: var(--jb-text-dim); background: #FFFFFF; border-color: var(--jb-border); }
+html[data-theme="light"] .rf-tab.active { color: #6D28D9; background: rgba(124,58,237,.10); border-color: rgba(124,58,237,.35); }
+html[data-theme="light"] .rf-tab:hover { color: var(--jb-text); }
+html[data-theme="light"] .rf-list li { color: var(--jb-text-dim); border-bottom-color: rgba(17,17,20,.06); }
+html[data-theme="light"] .rf-note { color: var(--jb-text-faint); }
+html[data-theme="light"] .rf-kv .item { background: rgba(17,17,20,.03); border-color: var(--jb-border); }
+html[data-theme="light"] .rf-kv .k { color: var(--jb-text-faint); }
+html[data-theme="light"] .rf-kv .v { color: var(--jb-text); }
+html[data-theme="light"] .rf-pre { color: #24292F; background: #F0F0F4; border-color: var(--jb-border); }
+html[data-theme="light"] .rf-toast {
+  color: var(--jb-text); background: #FFFFFF; border-color: rgba(124,58,237,.45);
+  box-shadow: 0 12px 32px rgba(17,17,20,.16);
+}
+html[data-theme="light"] .rf-ok { color: #1B7A44; }
+html[data-theme="light"] .rf-bad { color: #B02A37; }
+html[data-theme="light"] .rf-opt { color: var(--jb-text-dim); }
+
+html[data-theme="light"] .rd-grid,
+html[data-theme="light"] .rd-axis { stroke: rgba(17,17,20,.12); }
+html[data-theme="light"] .rd-area { fill: rgba(124,58,237,.16); stroke: #7C3AED; }
+html[data-theme="light"] .rd-label { fill: rgba(17,17,20,.72); }
+html[data-theme="light"] .rd-val { fill: #6D28D9; }
+
+/* 富文本编辑器 */
+.rf-editor { border: 1px solid rgba(148,163,184,.25); border-radius: 10px; overflow: hidden; background: rgba(255,255,255,.02); }
+.rf-editor-bar { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-bottom: 1px solid rgba(148,163,184,.18); flex-wrap: wrap; }
+.rf-editor-bar button { background: transparent; border: 0; color: inherit; padding: 2px 8px; border-radius: 6px; cursor: pointer; }
+.rf-editor-bar button:hover { background: rgba(148,163,184,.15); }
+.rf-editor-body { min-height: 120px; padding: 10px 12px; outline: none; line-height: 1.8; }
+.rf-editor-body:empty:before { content: attr(data-placeholder); opacity: .45; }
+.rf-editor-body a { color: #7C3AED; text-decoration: underline; }
+
+/* 历史班级标签弹层 */
+.rf-history-pop { display: none; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; padding: 10px 12px; border: 1px dashed rgba(148,163,184,.3); border-radius: 10px; flex-basis: 100%; }
+.rf-history-pop.open { display: flex; }
+.rf-history-pop .rf-tab { margin: 0; }
+html[data-theme="light"] .rf-editor { background: #fff; }

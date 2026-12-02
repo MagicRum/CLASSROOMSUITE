@@ -1,0 +1,82 @@
+{extend name="admin/layout/index" /}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">自动化评分 · 复核</div>
+    <h2 class="rf-title">{$task.title}</h2>
+    <p class="rf-sub">{$student.name} · {$task.student_no} · <?php echo $task['type']==='code' ? '代码作业' : '测试报告'; ?> · 创建于 {$task.create_time}</p>
+</div>
+
+<div class="rf-toolbar">
+    <a class="rf-btn ghost" href="/admin/score"><i class="bi bi-arrow-left"></i> 返回工作台</a>
+    <span class="rf-badge <?php echo $task['status']==='已复核' ? 'ok' : 'warn'; ?>">{$task.status}</span>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi"><div class="lab">系统初评</div><div class="val hl">{$task.auto_score} <small>分</small></div><div class="tip">规则引擎自动打分</div></div>
+    <div class="rf-kpi"><div class="lab">教师复评</div><div class="val">{if condition="$task.teacher_score!==null"}{$task.teacher_score}{else /}—{/if}</div><div class="tip">复核后写入最终成绩</div></div>
+    <div class="rf-kpi"><div class="lab">最终成绩</div><div class="val">{if condition="$task.final_score!==null"}{$task.final_score}{else /}—{/if}</div><div class="tip">以教师复核为准</div></div>
+    <div class="rf-kpi"><div class="lab">人机一致性</div><div class="val">
+        {if condition="$task.consistent===null"}<span style="font-size:16px;">待复核</span>
+        {elseif condition="$task.consistent==1"/}<span class="rf-ok" style="font-size:18px;">一致</span>
+        {else /}<span class="rf-bad" style="font-size:18px;">存在分歧</span>{/if}
+    </div><div class="tip">分差 ≤5 分视为一致</div></div>
+</div>
+
+<div class="rf-two">
+    <div class="rf-card">
+        <h3>评分明细</h3>
+        <table class="rf-table">
+            <thead><tr><th>检查项</th><th>满分</th><th>得分</th><th>说明</th></tr></thead>
+            <tbody>
+            {volist name="items" id="it"}
+            <tr>
+                <td>{$it.item}</td>
+                <td class="rf-muted">{$it.max_score}</td>
+                <td class="num">{$it.score}</td>
+                <td class="rf-muted">{$it.detail}</td>
+            </tr>
+            {/volist}
+            <tr class="total"><td>合计</td><td>100</td><td class="num">{$task.auto_score}</td><td></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="rf-card">
+        <h3>教师复核</h3>
+        <form class="rf-form" onsubmit="rfSubmit(this,'/admin/score/review');return false;">
+            <input type="hidden" name="id" value="{$task.id}">
+            <div class="rf-field"><label>复评分数（0-100）</label><input class="rf-input" type="number" step="0.1" min="0" max="100" name="teacher_score" value="{if condition="$task.teacher_score!==null"}{$task.teacher_score}{else /}{$task.auto_score}{/if}" required></div>
+            <div class="rf-field full"><label>复核意见</label><input class="rf-input" name="review_note" value="{$task.review_note}" placeholder="例如：报告缺少前置条件，下调 3 分"></div>
+            <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-check2-circle"></i> 提交复核</button></div>
+        </form>
+        {if condition="$task.status=='已复核'"}
+        <p class="rf-note">复核人：{$task.reviewer} · {$task.review_time}</p>
+        {/if}
+
+        <h3 style="margin-top:20px;">评分说明</h3>
+        <div class="rf-quote" id="advice-box">{$advice}</div>
+        <div class="rf-toolbar" style="margin-top:12px;">
+            <button class="rf-btn ghost" type="button" onclick="genAdvice()"><i class="bi bi-stars"></i> 重新生成说明</button>
+            <span class="rf-note"><?php echo $aiEnabled ? '已启用大模型增强' : '本地规则生成，配置 API Key 后可启用大模型'; ?></span>
+        </div>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>提交原文</h3>
+    <div class="rf-pre">{$task.content}</div>
+</div>
+
+<script>
+function genAdvice() {
+    rfPost('/admin/score/advice', { id: {$task.id} }).then(function (res) {
+        if (res.code === 1 && res.data) {
+            document.getElementById('advice-box').textContent = res.data.text;
+            rfMsg('说明已更新');
+        } else {
+            rfMsg(res.msg || '生成失败', false);
+        }
+    });
+}
+</script>
+{/block}

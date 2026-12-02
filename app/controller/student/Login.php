@@ -14,7 +14,7 @@ class Login
         $from = input('get.from', '');
         $from = $from === 'oj' ? 'oj' : '';
         if (!empty($_SESSION['student_id'])) {
-            return redirect($from === 'oj' ? '/oj' : '/student/draw');
+            return redirect($from === 'oj' ? '/oj' : '/student/home');
         }
         return view('student/login/index', ['from' => $from]);
     }
@@ -51,7 +51,7 @@ class Login
             'class_id'   => $student->class_id,
         ];
 
-        return json(['code' => 1, 'msg' => '登录成功', 'url' => $from === 'oj' ? '/oj' : '/student/draw']);
+        return json(['code' => 1, 'msg' => '登录成功', 'url' => $from === 'oj' ? '/oj' : '/student/home']);
     }
 
     public function logout()

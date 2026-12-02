@@ -1,0 +1,158 @@
+/* 教学改革配套模块样式（承接 QTS 深色主题） */
+.rf-head { margin-bottom: 22px; }
+.rf-kicker {
+  display: inline-block; padding: 3px 10px; margin-bottom: 10px;
+  font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase;
+  color: #C084FC; background: rgba(168,85,247,.12);
+  border: 1px solid rgba(168,85,247,.35); border-radius: 999px;
+}
+.rf-title { font-size: 24px; font-weight: 700; color: #fff; margin: 0 0 6px; letter-spacing: .2px; }
+.rf-sub { color: rgba(255,255,255,.55); font-size: 13.5px; margin: 0; line-height: 1.7; }
+.rf-meta { color: rgba(255,255,255,.35); font-size: 12px; margin-top: 8px; }
+
+.rf-grid { display: grid; gap: 14px; margin-bottom: 18px; }
+.rf-grid.g2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.rf-grid.g3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.rf-grid.g4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+.rf-grid.g5 { grid-template-columns: repeat(5, minmax(0,1fr)); }
+@media (max-width: 1100px) {
+  .rf-grid.g4, .rf-grid.g5 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .rf-grid.g3 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 720px) {
+  .rf-grid.g2, .rf-grid.g3, .rf-grid.g4, .rf-grid.g5 { grid-template-columns: 1fr; }
+}
+
+.rf-kpi {
+  padding: 16px 18px; border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+  border: 1px solid rgba(255,255,255,.09);
+  transition: border-color .2s ease, transform .2s ease;
+}
+.rf-kpi:hover { border-color: rgba(168,85,247,.4); transform: translateY(-1px); }
+.rf-kpi .lab { font-size: 12px; color: rgba(255,255,255,.5); letter-spacing: .4px; }
+.rf-kpi .val { font-size: 26px; font-weight: 700; color: #fff; line-height: 1.25; margin-top: 6px; }
+.rf-kpi .val small { font-size: 13px; font-weight: 500; color: rgba(255,255,255,.45); }
+.rf-kpi .val.hl { color: #C084FC; }
+.rf-kpi .tip { font-size: 11.5px; color: rgba(255,255,255,.35); margin-top: 6px; }
+
+.rf-card {
+  background: #17171B; border: 1px solid rgba(255,255,255,.09);
+  border-radius: 12px; padding: 18px 20px; margin-bottom: 18px;
+}
+.rf-card h3, .rf-card h6 {
+  font-size: 14px; font-weight: 600; color: #fff; margin: 0 0 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.rf-card h3::before {
+  content: ''; width: 3px; height: 14px; border-radius: 2px;
+  background: #A855F7; display: inline-block;
+}
+.rf-h2 { font-size: 16px; font-weight: 600; color: #fff; margin: 24px 0 12px; }
+
+.rf-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rf-table th {
+  text-align: left; font-weight: 600; color: rgba(255,255,255,.5);
+  padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,.1);
+  font-size: 12px; white-space: nowrap;
+}
+.rf-table td {
+  padding: 10px; border-bottom: 1px solid rgba(255,255,255,.055);
+  color: rgba(255,255,255,.82); vertical-align: middle; line-height: 1.6;
+}
+.rf-table tbody tr:hover td { background: rgba(255,255,255,.025); }
+.rf-table tr.total td { background: rgba(168,85,247,.08); font-weight: 600; color: #fff; }
+.rf-table .num { font-variant-numeric: tabular-nums; font-weight: 600; color: #C084FC; }
+
+.rf-bar { height: 8px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; }
+.rf-bar > i {
+  display: block; height: 100%; border-radius: 6px;
+  background: linear-gradient(90deg, #7C3AED, #A855F7);
+}
+.rf-bar.green > i { background: linear-gradient(90deg, #299764, #3ECA63); }
+.rf-bar.amber > i { background: linear-gradient(90deg, #C98A00, #FFB400); }
+.rf-split { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.rf-split:last-child { margin-bottom: 0; }
+.rf-split .name { width: 150px; font-size: 13px; color: rgba(255,255,255,.75); flex: none; }
+.rf-split .num { width: 62px; text-align: right; font-size: 12.5px; color: rgba(255,255,255,.6); flex: none; font-variant-numeric: tabular-nums; }
+
+.rf-badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: .3px; white-space: nowrap;
+}
+.rf-badge.ok { color: #7FE89A; background: rgba(62,202,99,.14); border: 1px solid rgba(62,202,99,.3); }
+.rf-badge.info { color: #C084FC; background: rgba(168,85,247,.14); border: 1px solid rgba(168,85,247,.3); }
+.rf-badge.warn { color: #FFCE6B; background: rgba(255,180,0,.12); border: 1px solid rgba(255,180,0,.28); }
+.rf-badge.gray { color: rgba(255,255,255,.55); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+.rf-badge.red { color: #FF8FA8; background: rgba(255,107,107,.12); border: 1px solid rgba(255,107,107,.28); }
+
+.rf-flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rf-step {
+  flex: 1 1 0; min-width: 130px; padding: 12px 14px; border-radius: 10px;
+  background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08);
+  font-size: 12.5px; color: rgba(255,255,255,.75); line-height: 1.6;
+}
+.rf-step b { display: block; color: #fff; font-size: 13px; margin-bottom: 3px; }
+.rf-arrow { color: rgba(168,85,247,.7); font-size: 16px; flex: none; }
+@media (max-width: 900px) { .rf-arrow { display: none; } .rf-step { flex-basis: 100%; } }
+
+.rf-heat { display: grid; grid-template-columns: 230px repeat(3, 1fr); gap: 6px; }
+.rf-heat .h {
+  padding: 8px 10px; font-size: 12px; font-weight: 600;
+  color: rgba(255,255,255,.5); text-align: center;
+}
+.rf-heat .h:first-child { text-align: left; }
+.rf-heat .k {
+  padding: 10px 12px; border-radius: 8px; background: rgba(255,255,255,.03);
+  font-size: 13px; color: rgba(255,255,255,.85); border: 1px solid rgba(255,255,255,.06);
+}
+.rf-heat .k .muted { color: rgba(255,255,255,.35) !important; }
+.rf-heat .c {
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; font-size: 12.5px; font-weight: 600; min-height: 46px;
+}
+.rf-heat .lv3 { background: rgba(168,85,247,.26); color: #E9D5FF; border: 1px solid rgba(168,85,247,.45); }
+.rf-heat .lv2 { background: rgba(168,85,247,.12); color: #C4B5FD; border: 1px solid rgba(168,85,247,.22); }
+.rf-heat .lv1 { background: rgba(255,255,255,.035); color: rgba(255,255,255,.4); border: 1px solid rgba(255,255,255,.07); }
+
+.rf-chart { display: flex; align-items: flex-end; gap: 18px; height: 190px; padding: 6px 4px 0; }
+.rf-chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; }
+.rf-chart .pair { flex: 1; display: flex; align-items: flex-end; gap: 5px; }
+.rf-chart .b {
+  width: 22px; min-height: 3px; border-radius: 4px 4px 0 0; position: relative;
+  background: #6B6B73;
+}
+.rf-chart .b.after { background: linear-gradient(180deg, #C084FC, #7C3AED); }
+.rf-chart .b span {
+  position: absolute; top: -17px; left: 50%; transform: translateX(-50%);
+  font-size: 10px; color: rgba(255,255,255,.6); white-space: nowrap;
+}
+.rf-chart .x { font-size: 11px; color: rgba(255,255,255,.4); margin-top: 7px; white-space: nowrap; }
+
+.rf-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 11.5px; color: rgba(255,255,255,.5); margin-top: 8px; }
+.rf-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+
+.rf-quote {
+  padding: 14px 18px; border-radius: 10px; font-size: 13px; line-height: 1.8;
+  color: rgba(255,255,255,.62);
+  background: rgba(168,85,247,.07); border-left: 3px solid #A855F7;
+}
+.rf-muted { color: rgba(255,255,255,.42) !important; font-size: 12px; }
+.rf-chip {
+  display: inline-block; padding: 2px 8px; margin: 2px 4px 2px 0;
+  font-size: 11.5px; color: rgba(255,255,255,.7);
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09);
+  border-radius: 6px;
+}
+.rf-task { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+.rf-task .lv {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 12px;
+  color: #C084FC; letter-spacing: 1px; font-weight: 600;
+}
+.rf-task .lv .n {
+  width: 24px; height: 24px; border-radius: 7px; display: inline-flex;
+  align-items: center; justify-content: center; background: rgba(168,85,247,.18);
+  border: 1px solid rgba(168,85,247,.4); color: #E9D5FF; font-size: 12px;
+}
+.rf-task .tt { font-size: 15px; font-weight: 600; color: #fff; }
+.rf-task .meta { font-size: 12px; color: rgba(255,255,255,.45); }

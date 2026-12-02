@@ -1,0 +1,100 @@
+{extend name="student/layout/index" /}
+{block name="title"}AI 学情画像{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">AI 学情分析 · 学生端</div>
+    <h2 class="rf-title">{$student.name} <small class="rf-muted" style="font-size:14px;">{$student.student_no} · {$className}</small></h2>
+    <p class="rf-sub">{$classRemark}。以下画像依据你的周学习数据、知识点测验与课堂表现汇总生成。</p>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi"><div class="lab">知识点平均掌握度</div><div class="val hl">{$avg} <small>分</small></div><div class="tip">共 {$kpRows|count} 个知识点</div></div>
+    <div class="rf-kpi"><div class="lab">学习投入度</div><div class="val">{$invest} <small>/100</small></div><div class="tip">周均 {$six.study_min} 分钟</div></div>
+    <div class="rf-kpi"><div class="lab">学习节律稳定性</div><div class="val">{$rhythm} <small>/100</small></div><div class="tip">周投入波动越小越稳定</div></div>
+    <div class="rf-kpi"><div class="lab">学习趋势</div><div class="val">{$trend}</div><div class="tip">对比前 4 周与后 4 周</div></div>
+</div>
+
+<div class="rf-two">
+    <div class="rf-card">
+        <h3>能力雷达</h3>
+        {$radar|raw}
+    </div>
+    <div class="rf-card">
+        <h3>薄弱知识点</h3>
+        {if condition="$weak"}
+        <ul class="rf-list">
+            {volist name="weak" id="k"}
+            <li><span class="rf-badge danger">{$k.score} 分</span> {$k.name} <span class="rf-muted">· {$k.module}</span></li>
+            {/volist}
+        </ul>
+        {else /}
+        <p class="rf-note">暂无明显薄弱知识点，继续保持。</p>
+        {/if}
+
+        <h3 style="margin-top:18px;">学习建议</h3>
+        <p class="rf-note">
+            <?php if ($weak): ?>
+                优先补齐 <?php echo implode('、', array_slice(array_column($weak, 'name'), 0, 3)); ?>，建议先看微课再做 5 道基础练习。
+            <?php else: ?>
+                当前掌握度较稳，可转向综合案例与自动化工具实践。
+            <?php endif; ?>
+            学习趋势为“{$trend}”，周均投入 {$six.study_min} 分钟。
+        </p>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>知识点掌握度明细</h3>
+    <table class="rf-table">
+        <thead><tr><th>知识点</th><th>模块</th><th>掌握度</th></tr></thead>
+        <tbody>
+        {volist name="kpRows" id="k"}
+        <tr>
+            <td>{$k.name}</td>
+            <td class="rf-muted">{$k.module}</td>
+            <td><span class="rf-badge <?php echo $k['score'] < 60 ? 'danger' : ($k['score'] < 75 ? 'warn' : 'ok'); ?>">{$k.score}</span></td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+</div>
+
+<div class="rf-two">
+    <div class="rf-card">
+        <h3>学习行为（周均）</h3>
+        <table class="rf-table">
+            <tbody>
+            <tr><td>学习时长</td><td class="num">{$six.study_min} 分钟</td></tr>
+            <tr><td>预习测验</td><td class="num">{$six.preview} 分</td></tr>
+            <tr><td>课堂答题</td><td class="num">{$six.classroom} 分</td></tr>
+            <tr><td>作业质量</td><td class="num">{$six.homework} 分</td></tr>
+            <tr><td>章节测验</td><td class="num">{$six.chapter} 分</td></tr>
+            <tr><td>实验报告</td><td class="num">{$six.experiment} 分</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="rf-card">
+        <h3>分层推送任务</h3>
+        {if condition="$pushes"}
+        <ul class="rf-list">
+            {volist name="pushes" id="p"}
+            <li>
+                <span class="rf-badge <?php echo $p['status']=='已完成' ? 'ok' : 'info'; ?>">{$p.status}</span>
+                <b>{$p.level}</b>
+                <div class="rf-muted">{$p.content}</div>
+                <div class="rf-muted">依据：{$p.reason}</div>
+                <?php if ($p['status'] === '已推送'): ?>
+                <form style="margin-top:6px;" onsubmit="rfSubmit(this,'/student/study/pushDone');return false;">
+                    <input type="hidden" name="id" value="{$p.id}">
+                    <button class="rf-btn sm" type="submit">标记完成</button>
+                </form>
+                <?php endif; ?>
+            </li>
+            {/volist}
+        </ul>
+        {else /}
+        <p class="rf-note">暂无推送任务。</p>
+        {/if}
+    </div>
+</div>
+{/block}

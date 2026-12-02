@@ -1,0 +1,130 @@
+{extend name="admin/layout/index" /}
+{block name="title"}期中口试{/block}
+{block name="content"}
+<div class="rf-head">
+    <span class="rf-kicker">过程留痕</span>
+    <h2 class="rf-title">期中口试工作台</h2>
+    <p class="rf-sub">模拟求职面试：随机抽题、独立变式任务，3 分钟准备 + 8 分钟作答 + 追问。两位教师独立评分，四维量规，结果取平均值。</p>
+</div>
+
+<div class="rf-grid g3">
+    <div class="rf-kpi">
+        <div class="lab">已完成口试</div>
+        <div class="val">{$cnt}<small> 人</small></div>
+        <div class="tip">抽题记录逐人留痕</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">双评平均分</div>
+        <div class="val hl">{$avg}</div>
+        <div class="tip">两位教师独立打分后取均值</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">计时配置</div>
+        <div class="val">3 + 8<small> 分钟</small></div>
+        <div class="tip">准备 3 分钟，作答 8 分钟</div>
+    </div>
+</div>
+
+<div class="rf-two">
+    <div class="rf-card">
+        <h3>口试计时</h3>
+        <div style="text-align:center;padding:12px 0 4px;">
+            <div id="oralPhase" class="rf-badge info">待开始</div>
+            <div id="oralClock" style="font-size:56px;font-weight:700;color:#fff;letter-spacing:2px;line-height:1.3;font-variant-numeric:tabular-nums;">03:00</div>
+            <div class="rf-muted" id="oralHint">点击“开始准备”，学生阅读题目并整理思路。</div>
+        </div>
+        <div class="rf-inline" style="justify-content:center;margin-top:14px;">
+            <button class="rf-btn" type="button" onclick="oralStart('prep')"><i class="bi bi-play-fill"></i> 开始准备 3:00</button>
+            <button class="rf-btn ghost" type="button" onclick="oralStart('answer')"><i class="bi bi-mic-fill"></i> 开始作答 8:00</button>
+            <button class="rf-btn ghost" type="button" onclick="oralReset()"><i class="bi bi-arrow-counterclockwise"></i> 重置</button>
+        </div>
+        <p class="rf-note" style="margin-top:14px;">准备阶段可查看抽题但不得提示；作答结束后进入追问环节，记录未采纳方案与误报、漏报风险。计时仅作现场提示，记录以实际双评分为准。</p>
+    </div>
+
+    <div class="rf-card">
+        <h3>录入双评记录</h3>
+        <form class="rf-form" onsubmit="rfSubmit(this,'/admin/reform/oral/save');return false;">
+            <input type="hidden" name="prep_seconds" id="prepSeconds" value="180">
+            <input type="hidden" name="answer_seconds" id="answerSeconds" value="480">
+            <div class="rf-field"><label>学号</label><input class="rf-input" name="student_no" placeholder="20241012003" required></div>
+            <div class="rf-field"><label>姓名</label><input class="rf-input" name="name" required></div>
+            <div class="rf-field full"><label>抽题</label><input class="rf-input" name="question" placeholder="为登录接口设计边界值用例，并说明为何不采用等价类" required></div>
+            <div class="rf-field"><label>教师 1 评分</label><input class="rf-input" type="number" name="score1" min="0" max="100" step="0.5" value="85" required></div>
+            <div class="rf-field"><label>教师 2 评分</label><input class="rf-input" type="number" name="score2" min="0" max="100" step="0.5" value="85" required></div>
+            <div class="rf-field full"><label>追问记录</label><input class="rf-input" name="note" placeholder="追问测试依据、未采纳方案及误报、漏报风险"></div>
+            <div class="full"><button class="rf-btn" type="submit"><i class="bi bi-plus-lg"></i> 保存口试记录</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>抽题与双评台账</h3>
+    <table class="rf-table">
+        <thead><tr><th style="width:12%;">学生</th><th style="width:30%;">抽题</th><th style="width:12%;">教师 1</th><th style="width:12%;">教师 2</th><th style="width:10%;">均值</th><th>追问记录</th><th style="width:12%;">时间</th></tr></thead>
+        <tbody>
+        {volist name="rows" id="r"}
+        <tr>
+            <td><span class="rf-strong">{$r.name}</span><div class="rf-muted">{$r.student_no}</div></td>
+            <td>{$r.question}</td>
+            <td class="num">{$r.score1}</td>
+            <td class="num">{$r.score2}</td>
+            <td class="num">{$r.avg}</td>
+            <td class="rf-muted">{$r.note}</td>
+            <td class="rf-muted">{$r.date}</td>
+        </tr>
+        {/volist}
+        </tbody>
+    </table>
+    <p class="rf-note">口试双评取平均值计入期中成绩；评分量规见“课程评价”页面。本页负责现场计时与逐人留痕，两处数据口径分开，不重复计算。</p>
+</div>
+{/block}
+{block name="js"}
+<script>
+var oralTimer = null;
+var oralLeft = 180;
+var oralPhase = '';
+
+function oralPaint() {
+    var m = Math.floor(oralLeft / 60);
+    var s = oralLeft % 60;
+    document.getElementById('oralClock').textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function oralStart(phase) {
+    if (oralTimer) { clearInterval(oralTimer); }
+    oralPhase = phase;
+    oralLeft = phase === 'prep' ? 180 : 480;
+    document.getElementById('oralPhase').textContent = phase === 'prep' ? '准备中' : '作答中';
+    document.getElementById('oralPhase').className = 'rf-badge ' + (phase === 'prep' ? 'warn' : 'ok');
+    document.getElementById('oralHint').textContent = phase === 'prep'
+        ? '准备 3 分钟：阅读题目、列出答题框架，不得使用外部提示。'
+        : '作答 8 分钟：说明测试依据与风险取舍，结束后进入追问。';
+    oralPaint();
+    oralTimer = setInterval(function () {
+        oralLeft--;
+        if (oralLeft <= 0) {
+            clearInterval(oralTimer);
+            oralTimer = null;
+            oralLeft = 0;
+            oralPaint();
+            document.getElementById('oralPhase').textContent = oralPhase === 'prep' ? '准备结束' : '作答结束';
+            document.getElementById('oralPhase').className = 'rf-badge red';
+            document.getElementById('oralHint').textContent = oralPhase === 'prep'
+                ? '准备时间到，点击“开始作答 8:00”进入正式回答。'
+                : '作答时间到，进入追问环节并完成双评记录。';
+            return;
+        }
+        oralPaint();
+    }, 1000);
+}
+
+function oralReset() {
+    if (oralTimer) { clearInterval(oralTimer); oralTimer = null; }
+    oralLeft = 180;
+    oralPaint();
+    document.getElementById('oralPhase').textContent = '待开始';
+    document.getElementById('oralPhase').className = 'rf-badge info';
+    document.getElementById('oralHint').textContent = '点击“开始准备”，学生阅读题目并整理思路。';
+}
+</script>
+{/block}

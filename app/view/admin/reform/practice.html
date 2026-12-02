@@ -1,0 +1,77 @@
+{extend name="admin/layout/index" /}
+{block name="title"}实践任务{/block}
+{block name="content"}
+<div class="rf-head">
+    <span class="rf-kicker">实践任务</span>
+    <h2 class="rf-title">三级实践任务：复现 → 迁移 → 交付</h2>
+    <p class="rf-sub">实践 26 学时，占 54 学时的 48.1%。任务真实度逐级提高，每一级都有明确产出与验收标准。</p>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi">
+        <div class="lab">任务层级</div>
+        <div class="val">3<small> 级</small></div>
+        <div class="tip">L1 复现 / L2 迁移 / L3 交付</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">实践学时</div>
+        <div class="val hl">{$totalH}<small> / 54</small></div>
+        <div class="tip">占 {$hoursPct}%</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">L1 采纳率</div>
+        <div class="val">96.7<small> %</small></div>
+        <div class="tip">复现类任务完成度</div>
+    </div>
+    <div class="rf-kpi">
+        <div class="lab">L3 采纳率</div>
+        <div class="val">76.7<small> %</small></div>
+        <div class="tip">交付类任务被岗位沿用</div>
+    </div>
+</div>
+
+<div class="rf-card">
+    <h3>任务真实度轴</h3>
+    <div class="rf-flow">
+        <div class="rf-step"><b>L1 复现</b>给定用例与步骤，按规范复现缺陷并写报告</div>
+        <span class="rf-arrow">→</span>
+        <div class="rf-step"><b>L2 迁移</b>换一个业务场景，自己设计用例与自动化脚本</div>
+        <span class="rf-arrow">→</span>
+        <div class="rf-step"><b>L3 交付</b>面向真实项目/企业任务，交付可运行测试与质量报告</div>
+    </div>
+</div>
+
+<div class="rf-grid g3">
+    {volist name="tasks" id="t"}
+    <div class="rf-card">
+        <div class="rf-task">
+            <div class="lv"><span class="n">{$t.id}</span>{$t.level}</div>
+            <div class="tt">{$t.title}</div>
+            <div class="meta">{$t.weeks} · {$t.hours} 学时 · 采纳率 {$t.adopt_rate}%</div>
+            <div class="meta">面向：{$t.target}</div>
+            <div class="rf-muted" style="line-height:1.8;">做法：{$t.methods}</div>
+            <div class="rf-muted" style="line-height:1.8;">产出：{$t.deliverable}</div>
+            <div style="margin-top:auto;">
+                <div class="rf-bar"><i style="width:{$t.adopt_rate}%"></i></div>
+            </div>
+        </div>
+    </div>
+    {/volist}
+</div>
+
+<div class="rf-card">
+    <h3>任务与考核衔接</h3>
+    <table class="rf-table">
+        <thead><tr><th>层级</th><th>计入考核</th><th>评分依据</th><th>交付形式</th></tr></thead>
+        <tbody>
+            <tr><td>L1 复现</td><td>过程性考核 · 实验</td><td>步骤完整性、缺陷描述可复现</td><td>缺陷报告 + 截图</td></tr>
+            <tr><td>L2 迁移</td><td>过程性考核 · 项目</td><td>用例覆盖、脚本可运行</td><td>测试代码 + 用例集</td></tr>
+            <tr><td>L3 交付</td><td>期末真实任务（占期末 80%）</td><td>质量报告、风险判断、答辩</td><td>可运行系统 + 质量报告</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="rf-quote">
+    本页说明“学生做什么”，权重、量规与评分记录在“课程评价”页面，两处不重复。26 学时按任务真实度重新组织，每一项都有对应产出与验收标准。
+</div>
+{/block}

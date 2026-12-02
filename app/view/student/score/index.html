@@ -1,0 +1,37 @@
+{extend name="student/layout/index" /}
+{block name="title"}我的评分{/block}
+{block name="content"}
+<div class="rf-head">
+    <div class="rf-kicker">自动化评分 · 学生端</div>
+    <h2 class="rf-title">我的评分记录</h2>
+    <p class="rf-sub">规则引擎先做初评，教师复核后形成最终成绩；点击任务可查看评分明细与教师评语。</p>
+</div>
+
+<div class="rf-grid g4">
+    <div class="rf-kpi"><div class="lab">评分任务</div><div class="val">{$tasks|count} <small>份</small></div><div class="tip">测试报告与代码作业</div></div>
+    <div class="rf-kpi"><div class="lab">已复核</div><div class="val">{$reviewed} <small>份</small></div><div class="tip">教师已确认</div></div>
+    <div class="rf-kpi"><div class="lab">平均最终分</div><div class="val hl">{$avg}</div><div class="tip">仅统计已复核任务</div></div>
+</div>
+
+<div class="rf-card">
+    <table class="rf-table">
+        <thead><tr><th>任务</th><th>类型</th><th>初评分</th><th>最终分</th><th>状态</th><th>提交时间</th><th>操作</th></tr></thead>
+        <tbody>
+        {volist name="tasks" id="t"}
+        <tr>
+            <td>{$t.title}</td>
+            <td><span class="rf-badge info"><?php echo $t['type']==='code' ? '代码作业' : '测试报告'; ?></span></td>
+            <td class="num">{$t.auto_score}</td>
+            <td class="num">{if condition="$t.final_score !== null"}{$t.final_score}{else /}—{/if}</td>
+            <td><span class="rf-badge <?php echo $t['status']==='已复核' ? 'ok' : 'warn'; ?>">{$t.status}</span></td>
+            <td class="rf-muted">{$t.create_time}</td>
+            <td><a href="/student/score/detail?id={$t.id}">查看明细</a></td>
+        </tr>
+        {/volist}
+        {if condition="count($tasks) == 0"}
+        <tr><td colspan="7" class="rf-muted">暂无评分任务。</td></tr>
+        {/if}
+        </tbody>
+    </table>
+</div>
+{/block}
