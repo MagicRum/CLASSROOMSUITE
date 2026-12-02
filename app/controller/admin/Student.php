@@ -8,6 +8,7 @@ namespace app\controller\admin;
 use app\model\Classes;
 use app\model\Student as StudentModel;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use think\facade\Db;
 
 class Student extends Base
 {
@@ -44,6 +45,7 @@ class Student extends Base
 
         return view('admin/student/index', [
             'list' => $list,
+            'seqBase' => ($list->currentPage() - 1) * $list->listRows(),
             'classes' => $classes,
             'class_id' => $classId,
             'keyword' => $keyword,
@@ -93,6 +95,7 @@ class Student extends Base
         if ($id) {
             StudentModel::where('id', $id)->update($data);
         } else {
+            $data['id'] = next_free_id('students');
             StudentModel::create($data);
         }
 
@@ -107,8 +110,24 @@ class Student extends Base
         if ($resp = $this->requirePost()) return $resp;
         $id = input('post.id', 0);
         if (!$id) return $this->error('参数错误');
+        $this->cleanHanwen([intval($id)]);
         StudentModel::where('id', $id)->delete();
         return $this->success('删除成功');
+    }
+
+    /**
+     * 清理学生关联的翰文杯报名数据（含其作为队长的队伍）
+     */
+    private function cleanHanwen(array $ids)
+    {
+        if (empty($ids)) return;
+        $teamIds = Db::name('hw_teams')->whereIn('leader_id', $ids)->column('id');
+        if ($teamIds) {
+            Db::name('hw_team_members')->whereIn('team_id', $teamIds)->delete();
+            Db::name('hw_teams')->whereIn('id', $teamIds)->delete();
+        }
+        Db::name('hw_team_members')->whereIn('student_id', $ids)->delete();
+        Db::name('hw_algo_regs')->whereIn('student_id', $ids)->delete();
     }
 
     /**
@@ -119,6 +138,7 @@ class Student extends Base
         if ($resp = $this->requirePost()) return $resp;
         $ids = input('post.ids/a', []);
         if (empty($ids)) return $this->error('请选择要删除的记录');
+        $this->cleanHanwen(array_map('intval', $ids));
         StudentModel::whereIn('id', $ids)->delete();
         return $this->success('批量删除成功');
     }
@@ -163,7 +183,10 @@ class Student extends Base
                         } else {
                             $cls = Classes::where('class_name', $className)->find();
                             if (!$cls) {
-                                $cls = Classes::create(['class_name' => $className]);
+                                $cls = Classes::create([
+                                    'id'         => next_free_id('classes'),
+                                    'class_name' => $className,
+                                ]);
                             }
                             $classId = $cls->id;
                             $cachedClasses[$className] = $classId;
@@ -180,6 +203,7 @@ class Student extends Base
                         ]);
                     } else {
                         StudentModel::create([
+                            'id'         => next_free_id('students'),
                             'student_no' => $studentNo,
                             'name'       => $name,
                             'class_id'   => $classId,

@@ -47,6 +47,6 @@ class StudentAuth
             return redirect('/admin/oj/problem');
         }
 
-        return redirect($isOj ? '/student/login?from=oj' : '/student/login');
+        return redirect('/');
     }
 }

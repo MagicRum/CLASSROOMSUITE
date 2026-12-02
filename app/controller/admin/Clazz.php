@@ -48,7 +48,7 @@ class Clazz extends Base
             Classes::update(['id' => $id, 'class_name' => $name]);
             return $this->success('修改成功');
         }
-        Classes::create(['class_name' => $name]);
+        Classes::create(['id' => next_free_id('classes'), 'class_name' => $name]);
         return $this->success('添加成功');
     }
 

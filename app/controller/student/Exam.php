@@ -83,6 +83,7 @@ class Exam
 
         return view('student/records/index', [
             'list' => $list,
+            'seqBase' => ($list->currentPage() - 1) * $list->listRows(),
         ]);
     }
 

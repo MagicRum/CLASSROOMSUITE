@@ -74,6 +74,18 @@ Route::group('oj', function () {
 // 索引路由放最后，避免贪婪匹配拦截具体动作
 Route::rule('oj', 'student.Oj/index')->middleware(\app\middleware\StudentAuth::class);
 
+// ============== 翰文杯报名 - 学生端 ==============
+Route::group('hanwen', function () {
+    Route::rule('saveAlgo', 'student.Hanwen/saveAlgo');
+    Route::rule('createTeam', 'student.Hanwen/createTeam');
+    Route::rule('joinTeam', 'student.Hanwen/joinTeam');
+    Route::rule('leaveTeam', 'student.Hanwen/leaveTeam');
+    Route::rule('removeMember', 'student.Hanwen/removeMember');
+    Route::rule('addMember', 'student.Hanwen/addMember');
+    Route::rule('renameTeam', 'student.Hanwen/renameTeam');
+})->middleware(\app\middleware\StudentAuth::class);
+Route::rule('hanwen', 'student.Hanwen/index')->middleware(\app\middleware\StudentAuth::class);
+
 // ============== 管理员端 - 受保护路由 ==============
 // 注意：具体动作路由必须放在索引路由(xxx)前面，否则被贪婪匹配
 Route::group('admin', function () {
@@ -183,6 +195,28 @@ Route::group('admin', function () {
     Route::rule('setting/aiTest', 'admin.Setting/aiTest');
     Route::rule('setting/aiSave', 'admin.Setting/aiSave');
     Route::rule('setting/ai', 'admin.Setting/ai');
+
+    // 首页公告
+    Route::rule('announcement/save', 'admin.Announcement/save');
+    Route::rule('announcement/delete', 'admin.Announcement/delete');
+    Route::rule('announcement/toggle', 'admin.Announcement/toggle');
+
+    // 翰文杯报名
+    Route::rule('hanwen/saveAlgoReg', 'admin.Hanwen/saveAlgoReg');
+    Route::rule('hanwen/team/add', 'admin.Hanwen/addMember');
+    Route::rule('hanwen/team/remove', 'admin.Hanwen/removeMember');
+    Route::rule('hanwen/team/dissolve', 'admin.Hanwen/dissolveTeam');
+    Route::rule('hanwen/saveNotice', 'admin.Hanwen/saveNotice');
+    Route::rule('hanwen/export', 'admin.Hanwen/export');
+    Route::rule('hanwen', 'admin.Hanwen/index');
+
+    Route::rule('account/save', 'admin.Account/save');
+    Route::rule('account/reset', 'admin.Account/reset');
+    Route::rule('account/delete', 'admin.Account/delete');
+    Route::rule('account', 'admin.Account/index');
+
+    Route::rule('password/save', 'admin.Password/save');
+    Route::rule('password', 'admin.Password/index');
     Route::rule('setting/save', 'admin.Setting/save');
     Route::rule('setting', 'admin.Setting/index');
 
@@ -220,4 +254,9 @@ Route::group('admin', function () {
     Route::rule('exam/delete', 'admin.Exam/delete');
     Route::rule('exam/batchDelete', 'admin.Exam/batchDelete');
     Route::rule('exam', 'admin.Exam/index');
+})->middleware(\app\middleware\AdminAuth::class);
+
+// 兜底：直接访问 /admin 时进入控制台（未登录由 AdminAuth 引导到登录页）
+Route::rule('admin', function () {
+    return redirect('/admin/dashboard');
 })->middleware(\app\middleware\AdminAuth::class);

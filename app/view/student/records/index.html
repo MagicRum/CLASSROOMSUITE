@@ -11,16 +11,16 @@
         <table class="table table-hover mb-0 align-middle">
             <thead>
                 <tr>
-                    <th>记录编号</th>
+                    <th>序号</th>
                     <th>抽题时间</th>
                     <th>题目数量</th>
                     <th>操作</th>
                 </tr>
             </thead>
             <tbody>
-                {volist name="list" id="item"}
+                {volist name="list" id="item" key="k"}
                 <tr>
-                    <td>#{$item.id}</td>
+                    <td>{$seqBase + $k}</td>
                     <td>{$item.draw_time|default='-'}</td>
                     <td><?php echo count($item['question_ids']); ?> 道</td>
                     <td>

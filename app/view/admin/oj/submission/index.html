@@ -192,7 +192,7 @@
             <table class="sub-table">
                 <thead>
                     <tr>
-                        <th width="76">ID</th>
+                        <th width="76">序号</th>
                         <th>题目</th>
                         <th width="110">语言</th>
                         <th width="100">状态</th>
@@ -203,12 +203,12 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($stuRows as $item) : ?>
+                    <?php foreach ($stuRows as $seq => $item) : ?>
                     <tr>
-                        <td class="sub-id">#<?php echo $item['id']; ?></td>
+                        <td class="sub-id"><?php echo $seq + 1; ?></td>
                         <td>
                             <a href="/admin/oj/problem/edit?id=<?php echo $item['problem_id']; ?>">
-                                <?php echo isset($problemMap[intval($item['problem_id'])]) ? $problemMap[intval($item['problem_id'])] : ('题目 #' . $item['problem_id']); ?>
+                                <?php echo isset($problemMap[intval($item['problem_id'])]) ? $problemMap[intval($item['problem_id'])] : '题目'; ?>
                             </a>
                         </td>
                         <td>{if isset($languageMap[$item['language']])}{$languageMap[$item['language']]['name']}{else /}{$item.language}{/if}</td>

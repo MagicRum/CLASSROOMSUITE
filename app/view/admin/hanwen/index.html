@@ -1,0 +1,344 @@
+﻿﻿﻿﻿﻿﻿{extend name="admin/layout/index" /}
+{block name="title"}翰文杯报名管理{/block}
+{block name="content"}
+<h4 class="mb-3"><i class="bi bi-trophy"></i> 翰文杯报名管理</h4>
+
+{if $isTeacher == false}
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong><i class="bi bi-info-circle"></i> 报名须知（学生端展示内容）</strong>
+        <span class="text-muted small">每行一条，支持换行</span>
+    </div>
+    <div class="card-body">
+        <textarea id="noticeBox" class="form-control" rows="8" placeholder="填写报名须知">{$notice}</textarea>
+        <button type="button" class="btn btn-primary mt-2" id="btnNotice"><i class="bi bi-save"></i> 保存报名须知</button>
+    </div>
+</div>
+{/if}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small">班级</label>
+                <select name="class_id" class="form-select" onchange="this.form.submit()">
+                    <option value="">全部班级</option>
+                    {volist name="classes" id="c"}
+                    <option value="{$c.id}" {if $class_id==$c.id}selected{/if}>{$c.class_name}</option>
+                    {/volist}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">赛道</label>
+                <select name="track" class="form-select" onchange="this.form.submit()">
+                    <option value="">全部赛道</option>
+                    {volist name="tracks" id="tname"}
+                    <option value="{$key}" {if $track==$key}selected{/if}>{$tname}</option>
+                    {/volist}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">姓名 / 学号 / 队伍</label>
+                <input type="text" name="keyword" class="form-control" value="{$keyword}" placeholder="模糊搜索">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> 筛选</button>
+                {if $isTeacher == false}
+                <a class="btn btn-success" href="/admin/hanwen/export?class_id={$class_id}&track={$track}&keyword={$keyword}"><i class="bi bi-download"></i> 导出 Excel</a>
+                {/if}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    {volist name="trackStats" id="ts" key="tk"}
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body py-3">
+                <div class="text-muted small">{$ts.name}</div>
+                <div style="font-size:26px;font-weight:700;">{$ts.count}</div>
+                <div class="text-muted small">人</div>
+            </div>
+        </div>
+    </div>
+    {/volist}
+    <div class="col-md-3">
+        <div class="card text-center border-info">
+            <div class="card-body py-3">
+                <div class="text-muted small">设计赛队伍 / 参赛人数</div>
+                <div style="font-size:26px;font-weight:700;">{$teams|count} / {$teamTotal}</div>
+                <div class="text-muted small">支 / 人</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ul class="nav nav-tabs mb-2" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabAlgo" type="button">算法赛报名（{$algo|count}）</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabTeam" type="button">设计赛队伍（{$teams|count}）</button></li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="tabAlgo">
+        <div class="card">
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr><th style="width:60px;">序号</th><th>班级</th><th>学号</th><th>姓名</th><th>已报赛道</th><th>报名时间</th>{if $isTeacher == false}<th style="width:110px;">操作</th>{/if}</tr>
+                    </thead>
+                    <tbody>
+                    {volist name="algoStudents" id="a" key="k"}
+                    <tr>
+                        <td>{$k}</td>
+                        <td>{$a.class_name}</td>
+                        <td>{$a.student_no}</td>
+                        <td>{$a.name}</td>
+                        <td>
+                            {volist name="a.track_names" id="tn"}
+                            <span class="badge bg-primary me-1">{$tn}</span>
+                            {/volist}
+                        </td>
+                        <td class="text-muted small">{$a.create_time}</td>
+                        {if $isTeacher == false}
+                        <td>
+                            <button type="button" class="btn btn-sm btn-outline-primary btn-adjust"
+                                    data-student="{$a.student_id}" data-tracks="{$a.tracks_csv}"
+                                    data-name="{$a.name}" data-no="{$a.student_no}" data-class="{$a.class_name}">
+                                <i class="bi bi-sliders"></i> 调整赛道
+                            </button>
+                        </td>
+                        {/if}
+                    </tr>
+                    {/volist}
+                    {if count($algoStudents) == 0}
+                    <tr><td colspan="7" class="text-center text-muted py-4">暂无算法赛报名</td></tr>
+                    {/if}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="tabTeam">
+        <div class="row g-3">
+            {volist name="teams" id="t" key="tk"}
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <strong><span class="badge bg-light text-primary me-2">{$tk}</span>{$t.team_name}</strong>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-primary">{$t.member_count} 人</span>
+                            {if $isTeacher == false}
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-dissolve"
+                                    data-team="{$t.id}" data-name="{$t.team_name}">解散</button>
+                            {/if}
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <ul class="list-group list-group-flush">
+                            {volist name="t.members" id="m"}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>
+                                    {if $m.is_leader == 1}<i class="bi bi-star-fill text-warning"></i>{else}<i class="bi bi-person text-muted"></i>{/if}
+                                    <span class="ms-1">{$m.name}</span>
+                                    <span class="text-muted small ms-2">{$m.student_no}</span>
+                                </span>
+                                <span class="d-flex align-items-center gap-2">
+                                    {if $m.is_leader == 1}<span class="badge bg-warning text-dark">队长</span>
+                                    {elseif $isTeacher == false}
+                                    <button type="button" class="btn btn-sm btn-outline-danger btn-rm-member"
+                                            data-team="{$t.id}" data-student="{$m.student_id}" data-name="{$m.name}">移除</button>
+                                    {/if}
+                                </span>
+                            </li>
+                            {/volist}
+                        </ul>
+                    </div>
+                    <div class="card-footer bg-white border-0 d-flex justify-content-between align-items-center">
+                        <span class="small text-muted">队伍班级：{$t.class_name}　创建时间：{$t.create_time}</span>
+                        {if $isTeacher == false}
+                        <button type="button" class="btn btn-sm btn-outline-primary btn-add-member"
+                                data-team="{$t.id}" data-name="{$t.team_name}">添加成员</button>
+                        {/if}
+                    </div>
+                </div>
+            </div>
+            {/volist}
+            {if count($teams) == 0}
+            <div class="col-12"><div class="card"><div class="card-body text-center text-muted py-5">暂无设计赛队伍</div></div></div>
+            {/if}
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="trackModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">调整算法赛赛道</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3 text-muted small" id="trackStudent"></div>
+                <label class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="mtrack" value="java">
+                    <span class="ms-1">Java赛道</span>
+                </label>
+                <label class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="mtrack" value="cpp">
+                    <span class="ms-1">C/C++赛道</span>
+                </label>
+                <label class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="mtrack" value="python">
+                    <span class="ms-1">Python赛道</span>
+                </label>
+                <div class="form-text">全部不勾选并保存，等于取消该学生的算法赛报名。</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="btnTrackSave">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="memberModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">添加队伍成员</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2 text-muted small" id="memberTeam"></div>
+                {if count($freeStudents) == 0}
+                <div class="alert alert-warning mb-0">所有学生都已在队伍中，无可添加人员。</div>
+                {else}
+                <select class="form-select" id="freeStudentSelect">
+                    {volist name="freeStudents" id="fs"}
+                    <option value="{$fs.id}">{$fs.name} · {$fs.student_no} · {$fs.class_name}</option>
+                    {/volist}
+                </select>
+                {/if}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="btnMemberSave" {if count($freeStudents) == 0}disabled{/if}>加入</button>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="js"}
+<script>
+var btnNotice = document.getElementById('btnNotice');
+if (btnNotice) btnNotice.addEventListener('click', function () {
+    var btn = this;
+    var p = new URLSearchParams();
+    p.append('notice', document.getElementById('noticeBox').value);
+    btn.disabled = true;
+    fetch('/admin/hanwen/saveNotice', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+        body: p.toString()
+    }).then(function (r) { return r.json(); }).then(function (d) {
+        showAlert(d.msg, d.code === 1 ? 'success' : 'danger');
+    }).catch(function () {
+        showAlert('网络错误，请稍后重试', 'danger');
+    }).finally(function () {
+        btn.disabled = false;
+    });
+});
+
+function hwPost(url, params) {
+    var body = new URLSearchParams();
+    Object.keys(params).forEach(function (k) {
+        var v = params[k];
+        if (Array.isArray(v)) {
+            v.forEach(function (x) { body.append(k, x); });
+        } else {
+            body.append(k, v);
+        }
+    });
+    return fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+        body: body.toString()
+    }).then(function (r) { return r.json(); });
+}
+
+function hwDone(d) {
+    showAlert(d.msg, d.code === 1 ? 'success' : 'danger');
+    if (d.code === 1) { setTimeout(function () { location.reload(); }, 700); }
+}
+
+// 调整算法赛赛道
+var currentStudentId = 0;
+var trackModalEl = document.getElementById('trackModal');
+
+document.querySelectorAll('.btn-adjust').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        currentStudentId = this.dataset.student;
+        document.getElementById('trackStudent').textContent =
+            this.dataset.class + ' · ' + this.dataset.no + ' · ' + this.dataset.name;
+        var ts = (this.dataset.tracks || '').split(',').filter(Boolean);
+        document.querySelectorAll('input[name="mtrack"]').forEach(function (cb) {
+            cb.checked = ts.indexOf(cb.value) !== -1;
+        });
+        bootstrap.Modal.getOrCreateInstance(trackModalEl).show();
+    });
+});
+
+document.getElementById('btnTrackSave').addEventListener('click', function () {
+    var btn = this;
+    var tracks = [];
+    document.querySelectorAll('input[name="mtrack"]:checked').forEach(function (cb) { tracks.push(cb.value); });
+    btn.disabled = true;
+    hwPost('/admin/hanwen/saveAlgoReg', {'student_id': currentStudentId, 'tracks[]': tracks})
+        .then(hwDone).catch(function () { showAlert('网络错误', 'danger'); })
+        .finally(function () { btn.disabled = false; });
+});
+
+// 添加队伍成员
+var currentTeamId = 0;
+var memberModalEl = document.getElementById('memberModal');
+
+document.querySelectorAll('.btn-add-member').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        currentTeamId = this.dataset.team;
+        document.getElementById('memberTeam').textContent = '队伍：' + this.dataset.name;
+        bootstrap.Modal.getOrCreateInstance(memberModalEl).show();
+    });
+});
+
+document.getElementById('btnMemberSave').addEventListener('click', function () {
+    var sel = document.getElementById('freeStudentSelect');
+    if (!sel) return;
+    var btn = this;
+    btn.disabled = true;
+    hwPost('/admin/hanwen/team/add', {'team_id': currentTeamId, 'student_id': sel.value})
+        .then(hwDone).catch(function () { showAlert('网络错误', 'danger'); })
+        .finally(function () { btn.disabled = false; });
+});
+
+// 移除成员
+document.querySelectorAll('.btn-rm-member').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        if (!confirm('确定将「' + this.dataset.name + '」移出该队伍？')) return;
+        hwPost('/admin/hanwen/team/remove', {'team_id': this.dataset.team, 'student_id': this.dataset.student})
+            .then(hwDone).catch(function () { showAlert('网络错误', 'danger'); });
+    });
+});
+
+// 解散队伍
+document.querySelectorAll('.btn-dissolve').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        if (!confirm('解散队伍「' + this.dataset.name + '」？该队全部成员的报名会一并删除。')) return;
+        hwPost('/admin/hanwen/team/dissolve', {'team_id': this.dataset.team})
+            .then(hwDone).catch(function () { showAlert('网络错误', 'danger'); });
+    });
+});
+</script>
+{/block}
+

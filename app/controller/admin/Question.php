@@ -89,6 +89,7 @@ class Question extends Base
         if ($id) {
             QuestionModel::where('id', $id)->update($data);
         } else {
+            $data['id'] = next_free_id('questions');
             QuestionModel::create($data);
         }
 
@@ -258,6 +259,9 @@ class Question extends Base
         $success = 0;
         $updated = 0;
         $fail = 0;
+        // 批量新增时按顺序填补最小空号
+        $usedIds = array_flip(array_map('intval', QuestionModel::column('id')));
+        $nextId = 1;
 
         foreach ($rows as $r) {
             // 前端可传 skip=1 让某行被跳过
@@ -304,7 +308,10 @@ class Question extends Base
                     QuestionModel::where('id', $existsId)->update($payload);
                     $updated++;
                 } else {
+                    while (isset($usedIds[$nextId])) { $nextId++; }
+                    $payload['id'] = $nextId;
                     QuestionModel::create($payload);
+                    $usedIds[$nextId] = true;
                     $success++;
                 }
             } catch (\Exception $e) {

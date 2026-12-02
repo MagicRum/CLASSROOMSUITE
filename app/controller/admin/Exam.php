@@ -42,6 +42,7 @@ class Exam extends Base
 
         return view('admin/exam/index', [
             'list' => $list,
+            'seqBase' => ($list->currentPage() - 1) * $list->listRows(),
             'keyword' => $keyword,
             'status' => $status,
         ]);

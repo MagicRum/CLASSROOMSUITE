@@ -26,16 +26,16 @@
         <table class="table table-hover mb-0 align-middle">
             <thead>
                 <tr>
-                    <th width="60">ID</th>
+                    <th width="60">序号</th>
                     <th>班级名称</th>
                     <th width="100">学生数</th>
                     <th width="140">操作</th>
                 </tr>
             </thead>
             <tbody>
-                {volist name="list" id="item"}
+                {volist name="list" id="item" key="k"}
                 <tr>
-                    <td>{$item.id}</td>
+                    <td>{$k}</td>
                     <td>{$item.class_name}</td>
                     <td><span class="badge bg-primary">{$item.student_count}人</span></td>
                     <td>

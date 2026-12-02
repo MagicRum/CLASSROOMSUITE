@@ -1,0 +1,71 @@
+{extend name="admin/layout/index" /}
+{block name="title"}修改密码{/block}
+{block name="content"}
+<h4 class="mb-3"><i class="bi bi-shield-lock"></i> 修改密码</h4>
+
+<div class="card" style="max-width:520px;">
+    <div class="card-body">
+        <div class="mb-3 small text-muted">
+            当前账号：<strong>{$admin.username}</strong>（{$admin.real_name}）
+        </div>
+        <div class="mb-3">
+            <label class="form-label">原密码</label>
+            <input type="password" class="form-control" id="oldPassword" autocomplete="current-password">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">新密码</label>
+            <input type="password" class="form-control" id="newPassword" placeholder="至少 6 位" autocomplete="new-password">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">确认新密码</label>
+            <input type="password" class="form-control" id="confirmPassword" autocomplete="new-password">
+        </div>
+        <button type="button" class="btn btn-primary" id="btnPassword"><i class="bi bi-save"></i> 保存新密码</button>
+        <div class="form-text mt-2">修改成功后需要重新登录。</div>
+    </div>
+</div>
+{/block}
+{block name="js"}
+<script>
+document.getElementById('btnPassword').addEventListener('click', function () {
+    var btn = this;
+    var oldPwd = document.getElementById('oldPassword').value;
+    var newPwd = document.getElementById('newPassword').value;
+    var confirmPwd = document.getElementById('confirmPassword').value;
+
+    if (!oldPwd || !newPwd || !confirmPwd) {
+        showAlert('请完整填写原密码和新密码', 'danger');
+        return;
+    }
+    if (newPwd.length < 6) {
+        showAlert('新密码至少 6 位', 'danger');
+        return;
+    }
+    if (newPwd !== confirmPwd) {
+        showAlert('两次输入的新密码不一致', 'danger');
+        return;
+    }
+
+    var body = new URLSearchParams();
+    body.append('old_password', oldPwd);
+    body.append('new_password', newPwd);
+    body.append('confirm_password', confirmPwd);
+
+    btn.disabled = true;
+    fetch('/admin/password/save', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+        body: body.toString()
+    }).then(function (r) { return r.json(); }).then(function (d) {
+        showAlert(d.msg, d.code === 1 ? 'success' : 'danger');
+        if (d.code === 1) {
+            setTimeout(function () { location.href = '/admin/logout'; }, 1200);
+        }
+    }).catch(function () {
+        showAlert('网络错误，请稍后重试', 'danger');
+    }).finally(function () {
+        btn.disabled = false;
+    });
+});
+</script>
+{/block}

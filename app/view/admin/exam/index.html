@@ -26,7 +26,7 @@
             <thead>
                 <tr>
                     <th width="40"><input type="checkbox" id="checkAll"></th>
-                    <th width="50">ID</th>
+                    <th width="50">序号</th>
                     <th>学号</th>
                     <th>姓名</th>
                     <th>抽题数量</th>
@@ -35,10 +35,10 @@
                 </tr>
             </thead>
             <tbody>
-                {volist name="list" id="item"}
+                {volist name="list" id="item" key="k"}
                 <tr>
                     <td><input type="checkbox" class="row-check" value="{$item.id}"></td>
-                    <td>{$item.id}</td>
+                    <td>{$seqBase + $k}</td>
                     <td>{$item.s_student_no ?: $item.student_no}</td>
                     <td>{$item.name|default='-'}</td>
                     <td>{$item.question_ids|count}</td>

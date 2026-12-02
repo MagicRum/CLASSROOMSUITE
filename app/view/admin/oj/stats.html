@@ -215,7 +215,7 @@
             <table class="oj-table">
                 <thead>
                     <tr>
-                        <th width="70">ID</th>
+                        <th width="70">序号</th>
                         <th>题目</th>
                         <th width="100">提交数</th>
                         <th width="100">AC 数</th>
@@ -224,9 +224,9 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {volist name="problems" id="p"}
+                    {volist name="problems" id="p" key="k"}
                     <tr>
-                        <td class="oj-num">{$p.id}</td>
+                        <td class="oj-num">{$k}</td>
                         <td>{$p.title}</td>
                         <td class="oj-num">{if isset($problemStats[$p['id']])}{$problemStats[$p['id']]['total']}{else /}0{/if}</td>
                         <td class="oj-num">{if isset($problemStats[$p['id']])}{$problemStats[$p['id']]['ac']}{else /}0{/if}</td>

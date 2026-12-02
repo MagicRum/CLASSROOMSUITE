@@ -1,25 +1,93 @@
 <?php
 namespace app\controller;
 
+use think\facade\Db;
+
 class Index
 {
     /**
-     * 门户首页：系统名称 + 各子系统入口
+     * 门户首页：系统名称 + 公告 + 各子系统入口
      */
     public function index()
     {
+        $isAdmin = !empty($_SESSION['admin_id']);
+        $isSuper = $isAdmin && (($_SESSION['admin_user']['role'] ?? 'super') === 'super');
+        $now = date('Y-m-d H:i:s');
+
+        $query = Db::name('announcements');
+        if (!$isSuper) {
+            $query->where('is_active', 1)
+                ->where(function ($q) use ($now) {
+                    $q->where('start_time', '')->whereOr('start_time', '<=', $now);
+                })
+                ->where(function ($q) use ($now) {
+                    $q->where('end_time', '')->whereOr('end_time', '>=', $now);
+                });
+        }
+        $list = $query->order('sort_order', 'desc')->order('id', 'desc')->select()->toArray();
+
+        foreach ($list as &$item) {
+            $item['is_active'] = intval($item['is_active']);
+            $item['time_text'] = $item['create_time'] !== '' ? substr($item['create_time'], 0, 10) . ' 发布' : '';
+            $item['period_text'] = '';
+            if ($item['start_time'] !== '' || $item['end_time'] !== '') {
+                $start = $item['start_time'] !== '' ? substr($item['start_time'], 0, 16) : '不限';
+                $end = $item['end_time'] !== '' ? substr($item['end_time'], 0, 16) : '长期';
+                $item['period_text'] = '有效期 ' . $start . ' 至 ' . $end;
+            }
+        }
+        unset($item);
+
+        $isStudent = !empty($_SESSION['student_id']);
+        $account = null;
+        if ($isStudent) {
+            $su = $_SESSION['student_user'] ?? [];
+            $className = Db::name('classes')->where('id', intval($su['class_id'] ?? 0))->value('class_name');
+            $account = [
+                'type'   => 'student',
+                'label'  => '学生',
+                'name'   => (string) ($su['name'] ?? ''),
+                'meta'   => trim((string) ($su['student_no'] ?? '') . ($className ? ' · ' . $className : '')),
+                'home'   => '/student/draw',
+                'logout' => '/student/logout',
+            ];
+        } elseif ($isAdmin) {
+            $au = $_SESSION['admin_user'] ?? [];
+            $account = [
+                'type'   => 'admin',
+                'label'  => $isSuper ? '超级管理员' : '教师',
+                'name'   => (string) (($au['real_name'] ?? '') !== '' ? $au['real_name'] : ($au['username'] ?? '')),
+                'meta'   => '账号 ' . (string) ($au['username'] ?? ''),
+                'home'   => $isSuper ? '/admin/dashboard' : '/admin/hanwen',
+                'logout' => '/admin/logout',
+            ];
+        }
+
         return view('index/index', [
-            'systemTitle' => system_title(),
-            'isAdmin'     => !empty($_SESSION['admin_id']),
-            'isStudent'   => !empty($_SESSION['student_id']),
+            'systemTitle'   => system_title(),
+            'isAdmin'       => $isAdmin,
+            'isSuper'       => $isSuper,
+            'isStudent'     => $isStudent,
+            'isLogged'      => $isAdmin || $isStudent,
+            'account'       => $account,
+            'classList'     => Db::name('classes')->field('id,class_name')->order('id', 'asc')->select()->toArray(),
+            'announcements' => $list,
+            'annJson'       => json_encode($list, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
         ]);
     }
 
     /**
-     * 抽题系统首页：教师/学生登录、学生注册入口
+     * 原抽题系统登录页：登录已统一到门户首页
      */
     public function draw()
     {
-        return view('index/draw');
+        if (!empty($_SESSION['admin_id']) && empty($_SESSION['student_id'])) {
+            $role = $_SESSION['admin_user']['role'] ?? 'super';
+            return redirect($role === 'teacher' ? '/admin/hanwen' : '/admin/draw');
+        }
+        if (!empty($_SESSION['student_id'])) {
+            return redirect('/student/draw');
+        }
+        return redirect('/');
     }
 }
