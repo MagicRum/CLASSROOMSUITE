@@ -255,6 +255,7 @@
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <script>
 var PROBLEM_ID = {$problem.id};
+var STUDENT_ID = {$storageStudentId};
 var CUSTOM_TEMPLATE = <?php echo json_encode((string) ($problem['code_template'] ?? ''), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 var LANG_INFO = <?php
     $langInfo = [];
@@ -293,7 +294,7 @@ function getCode() {
 function setCode(value) {
     if (monacoEditor) { monacoEditor.setValue(value); } else { fallbackEl().value = value; }
 }
-function storageKey(lang) { return 'oj_code_' + PROBLEM_ID + '_' + lang; }
+function storageKey(lang) { return 'oj_code_' + STUDENT_ID + '_' + PROBLEM_ID + '_' + lang; }
 function codeTemplate(lang) { return CUSTOM_TEMPLATE !== '' ? CUSTOM_TEMPLATE : (TEMPLATES[lang] || ''); }
 
 function loadCode(lang) {

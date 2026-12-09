@@ -162,6 +162,7 @@ class Oj
             'best'          => $best,
             'myCount'       => $myCount,
             'passCode'      => $passCode,
+            'storageStudentId' => intval($student['id'] ?? 0),
             'isPractice'    => $isPractice,
             'backUrl'       => $isPractice ? '/practice' : '/oj',
         ]);

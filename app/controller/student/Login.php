@@ -66,7 +66,7 @@ class Login
             && strpos($target, '\\') === false && !preg_match('/[\r\n]/', $target)) {
             return $target;
         }
-        return $from === 'oj' ? '/oj' : '/student/home';
+        return $from === 'oj' ? '/oj' : '/';
     }
 
     public function logout()
