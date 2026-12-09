@@ -115,6 +115,7 @@ class Oj
         $student = $this->student();
         $best = 0;
         $myCount = 0;
+        $passCode = '';
         if (!empty($student['id'])) {
             $best = floatval(Db::name('oj_submissions')
                 ->where('student_id', $student['id'])
@@ -126,6 +127,7 @@ class Oj
                 ->where('problem_id', $id)
                 ->where('is_test', 0)
                 ->count();
+            $passCode = JudgeService::passCodeFor($student['id'], $id);
         }
 
         return view('student/oj/problem', [
@@ -137,6 +139,7 @@ class Oj
             'difficultyMap' => JudgeService::$difficultyMap,
             'best'          => $best,
             'myCount'       => $myCount,
+            'passCode'      => $passCode,
         ]);
     }
 
@@ -179,7 +182,7 @@ class Oj
         }
 
         $code = isset($_POST['code']) ? (string) $_POST['code'] : '';
-        $res = JudgeService::syntaxCheck($language, $code);
+        $res = JudgeService::syntaxCheck($language, $code, (string) ($problem['driver_code'] ?? ''));
         return json(['code' => 1, 'data' => ['ok' => $res['ok'], 'log' => $res['log']]]);
     }
 
@@ -259,6 +262,10 @@ class Oj
         }
 
         $cases = $sub['result_json'] ? json_decode($sub['result_json'], true) : [];
+        $verifyCode = '';
+        if (intval($sub['is_test']) === 0 && $sub['status'] === 'ac') {
+            $verifyCode = JudgeService::passCodeFor($sub['student_id'], $sub['problem_id']);
+        }
         return json([
             'code' => 1,
             'data' => [
@@ -271,6 +278,7 @@ class Oj
                 'compile_log' => (string) $sub['compile_log'],
                 'cases'       => is_array($cases) ? $cases : [],
                 'is_test'     => intval($sub['is_test']),
+                'verify_code' => $verifyCode,
             ],
         ]);
     }

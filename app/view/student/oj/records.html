@@ -139,6 +139,9 @@ function viewDetail(id, btn) {
             var data = d.data;
             var html = '<div class="mb-2 text-white">' + escapeHtml(data.status_text || STATUS_TEXT[data.status] || data.status)
                 + ' · 得分 ' + data.score + ' · 最大耗时 ' + data.time_used + ' ms · 最大内存 ' + data.memory_used + ' KB</div>';
+            if (data.verify_code) {
+                html += '<div class="alert alert-success py-2"><strong>做题通过验证码：</strong><code>' + escapeHtml(data.verify_code) + '</code><div class="small mt-1">请抄写到纸质报告中，教师可凭此码核验。</div></div>';
+            }
             if (data.compile_log) {
                 html += '<div class="mb-1">编译 / 运行日志</div><pre class="oj-code-pre">' + escapeHtml(data.compile_log) + '</pre>';
             }

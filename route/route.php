@@ -9,6 +9,8 @@ use think\facade\Route;
 
 // 默认首页（系统门户）
 Route::rule('/', 'Index/index');
+// 纸质报告验证码公开核验
+Route::rule('verify', 'Index/verify');
 // 抽题系统首页（登录 / 注册入口）
 Route::rule('draw', 'Index/draw');
 

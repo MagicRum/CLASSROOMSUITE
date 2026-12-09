@@ -276,7 +276,9 @@ class JudgeService
         }
 
         $srcFile = $workDir . DIRECTORY_SEPARATOR . self::$languages[$lang]['file'];
-        file_put_contents($srcFile, (string) $sub['code']);
+        // 函数实现类题目（如顺序表）：把学生代码与题目预置的评测驱动（含 main）拼接成完整程序
+        $fullCode = self::withDriver($problem, (string) $sub['code']);
+        file_put_contents($srcFile, $fullCode);
 
         $compile = self::compile($lang, $bin, $workDir);
         if (!$compile['ok']) {
@@ -292,8 +294,8 @@ class JudgeService
         // 题目需要读入数据，代码既没有读取输入又固定输出内容，判定为疑似硬编码答案
         // 空实现（不读输入也不输出）属于正常错误提交，走常规判题给出 WA
         if (intval($sub['is_test']) === 0 && $needsInput
-            && !self::readsInput($lang, (string) $sub['code'])
-            && self::writesOutput($lang, (string) $sub['code'])) {
+            && !self::readsInput($lang, $fullCode)
+            && self::writesOutput($lang, $fullCode)) {
             self::cleanup($workDir);
             self::finalize($submissionId, 'cheat', '代码没有读取任何输入，疑似直接输出固定答案。请读取输入后计算输出。', [], 0, 0, 0);
             return true;
@@ -396,7 +398,12 @@ class JudgeService
         }
 
         self::cleanup($workDir);
-        self::finalize($submissionId, $status, $judgeLog, $results, $score, $maxTime, $maxMemory);
+        Db::transaction(function () use ($submissionId, $status, $judgeLog, $results, $score, $maxTime, $maxMemory, $sub, $problem) {
+            self::finalize($submissionId, $status, $judgeLog, $results, $score, $maxTime, $maxMemory);
+            if ($status === 'ac' && intval($sub['is_test']) === 0) {
+                self::issuePassCode($sub, $problem, $score);
+            }
+        });
         return true;
     }
 
@@ -431,6 +438,18 @@ class JudgeService
         $code = preg_replace('#/\*.*?\*/#s', '', $code);
         $code = preg_replace('#//[^\n]*#', '', $code);
         return preg_replace('/#[^\n]*/', '', $code);
+    }
+
+    /**
+     * 拼接题目预置的评测驱动（含 main），用于「学生只写函数」的题型
+     */
+    protected static function withDriver($problem, $code)
+    {
+        $driver = (string) (is_array($problem) ? ($problem['driver_code'] ?? '') : '');
+        if (trim($driver) === '') {
+            return $code;
+        }
+        return $code . "\n" . $driver . "\n";
     }
 
     /**
@@ -535,7 +554,7 @@ class JudgeService
     /**
      * 语法检查：只编译不运行，供编辑器「语法检查」使用
      */
-    public static function syntaxCheck($lang, $code)
+    public static function syntaxCheck($lang, $code, $driverCode = '')
     {
         if (!isset(self::$languages[$lang])) {
             return ['ok' => false, 'log' => '不支持的程序语言'];
@@ -557,6 +576,7 @@ class JudgeService
         if (!$workDir) {
             return ['ok' => false, 'log' => '检查目录创建失败，请检查 runtime 目录写入权限'];
         }
+        $code = self::withDriver(['driver_code' => $driverCode], $code);
         file_put_contents($workDir . DIRECTORY_SEPARATOR . self::$languages[$lang]['file'], $code);
         $res = self::compile($lang, $bin, $workDir);
         self::cleanup($workDir);
@@ -582,6 +602,77 @@ class JudgeService
             'result_json' => json_encode($results, JSON_UNESCAPED_UNICODE),
             'judge_time'  => date('Y-m-d H:i:s'),
         ]);
+    }
+
+    /**
+     * 正式提交满分通过后签发凭证；同一学生同一题目始终沿用首次通过的验证码
+     */
+    protected static function issuePassCode($sub, $problem, $score)
+    {
+        $studentId = intval($sub['student_id'] ?? 0);
+        $problemId = intval($problem['id'] ?? 0);
+        if ($studentId <= 0 || $problemId <= 0
+            || floatval($score) + 0.0001 < floatval($problem['total_score'])) {
+            return '';
+        }
+
+        $existing = self::passCodeFor($studentId, $problemId);
+        if ($existing !== '') {
+            return $existing;
+        }
+
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $max = strlen($alphabet) - 1;
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            $body = '';
+            for ($i = 0; $i < 12; $i++) {
+                $body .= $alphabet[random_int(0, $max)];
+            }
+            $code = 'OJ-' . substr($body, 0, 4) . '-' . substr($body, 4, 4) . '-' . substr($body, 8, 4);
+            if (Db::name('oj_pass')->where('verify_code', $code)->count()) {
+                continue;
+            }
+
+            try {
+                Db::name('oj_pass')->insert([
+                    'student_id'   => $studentId,
+                    'student_no'   => (string) ($sub['student_no'] ?? ''),
+                    'student_name' => (string) ($sub['student_name'] ?? ''),
+                    'problem_id'   => $problemId,
+                    'verify_code'  => $code,
+                    'score'        => round(floatval($score), 2),
+                    'submission_id' => intval($sub['id'] ?? 0),
+                    'passed_time'  => date('Y-m-d H:i:s'),
+                ]);
+                return $code;
+            } catch (\Throwable $e) {
+                // 并发判题时，唯一约束可保证仍是一人一题一码
+                $existing = self::passCodeFor($studentId, $problemId);
+                if ($existing !== '') {
+                    return $existing;
+                }
+                if (!Db::name('oj_pass')->where('verify_code', $code)->count()) {
+                    throw $e;
+                }
+            }
+        }
+        throw new \RuntimeException('通过验证码生成失败，请重试');
+    }
+
+    /**
+     * 查询学生已通过的题目验证码
+     */
+    public static function passCodeFor($studentId, $problemId)
+    {
+        $studentId = intval($studentId);
+        $problemId = intval($problemId);
+        if ($studentId <= 0 || $problemId <= 0) {
+            return '';
+        }
+        return (string) Db::name('oj_pass')
+            ->where('student_id', $studentId)
+            ->where('problem_id', $problemId)
+            ->value('verify_code');
     }
 
     /**

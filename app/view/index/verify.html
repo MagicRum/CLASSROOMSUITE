@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>做题通过验证码核验 - {$systemTitle}</title>
+<link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
+<style>
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; min-height: 100vh; display: grid; place-items: center;
+        padding: 28px; color: rgba(255,255,255,.9); background: #101013;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .panel {
+        width: min(100%, 600px); padding: 34px;
+        border: 1px solid rgba(255,255,255,.1); border-radius: 16px; background: #17171B;
+        box-shadow: 0 24px 70px rgba(0,0,0,.28);
+    }
+    .eyebrow { color: #C084FC; font-size: 12px; letter-spacing: 2px; }
+    h1 { margin: 10px 0 8px; font-size: 27px; }
+    .desc { margin: 0 0 26px; color: rgba(255,255,255,.48); font-size: 14px; line-height: 1.8; }
+    label { display: block; margin-bottom: 8px; font-size: 13px; color: rgba(255,255,255,.68); }
+    .form-row { display: flex; gap: 10px; }
+    input {
+        min-width: 0; flex: 1; padding: 12px 14px; outline: none;
+        border: 1px solid rgba(255,255,255,.14); border-radius: 9px;
+        background: #101013; color: #fff; font: 16px Consolas, monospace; letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+    input:focus { border-color: #A855F7; box-shadow: 0 0 0 3px rgba(168,85,247,.12); }
+    button {
+        flex: none; padding: 0 20px; border: 0; border-radius: 9px;
+        background: #9333EA; color: #fff; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #A855F7; }
+    .error { margin-top: 18px; padding: 12px 14px; border-radius: 8px; background: rgba(239,68,68,.1); color: #FCA5A5; font-size: 14px; }
+    .result { margin-top: 24px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.09); }
+    .valid { color: #4ADE80; font-size: 18px; font-weight: 700; }
+    .result-code { margin: 10px 0 20px; color: #4ADE80; font: 700 22px Consolas, monospace; letter-spacing: 1px; }
+    dl { display: grid; grid-template-columns: 100px 1fr; gap: 13px 16px; margin: 0; font-size: 14px; }
+    dt { color: rgba(255,255,255,.42); }
+    dd { margin: 0; color: rgba(255,255,255,.88); overflow-wrap: anywhere; }
+    .foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 28px; font-size: 12px; color: rgba(255,255,255,.35); }
+    a { color: #C084FC; text-decoration: none; }
+    @media (max-width: 560px) {
+        body { padding: 16px; }
+        .panel { padding: 24px 20px; }
+        .form-row { flex-direction: column; }
+        button { padding: 12px 20px; }
+        dl { grid-template-columns: 82px 1fr; }
+    }
+</style>
+</head>
+<body>
+<main class="panel">
+    <div class="eyebrow">OJ PASS VERIFICATION</div>
+    <h1>做题通过验证码核验</h1>
+    <p class="desc">输入学生纸质报告中的验证码，核验其学号、姓名、题目、得分和首次通过时间。</p>
+
+    <form method="get" action="/verify">
+        <label for="code">通过验证码</label>
+        <div class="form-row">
+            <input id="code" name="code" value="{$code}" placeholder="OJ-XXXX-XXXX-XXXX" maxlength="32" autocomplete="off" spellcheck="false" autofocus>
+            <button type="submit">立即核验</button>
+        </div>
+    </form>
+
+    {if $error}<div class="error" role="alert">{$error}</div>{/if}
+
+    {if $result}
+    <section class="result">
+        <div class="valid">核验通过，凭证真实有效</div>
+        <div class="result-code">{$result.verify_code}</div>
+        <dl>
+            <dt>学号</dt><dd>{$result.student_no}</dd>
+            <dt>姓名</dt><dd>{$result.student_name}</dd>
+            <dt>题目</dt><dd>{$result.problem_title}</dd>
+            <dt>得分</dt><dd>{$result.score}</dd>
+            <dt>首次通过时间</dt><dd>{$result.passed_time}</dd>
+        </dl>
+    </section>
+    {/if}
+
+    <div class="foot">
+        <span>验证码由系统在正式提交全部测试通过后生成</span>
+        <a href="/">返回系统首页</a>
+    </div>
+</main>
+</body>
+</html>

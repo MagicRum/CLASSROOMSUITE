@@ -36,6 +36,8 @@ CREATE TABLE IF NOT EXISTS cs_oj_problems (
     gen_language TEXT DEFAULT '',
     gen_code TEXT DEFAULT '',
     random_cases INTEGER NOT NULL DEFAULT 0,
+    driver_code TEXT DEFAULT '',
+    code_template TEXT DEFAULT '',
     is_public INTEGER NOT NULL DEFAULT 1,
     sort INTEGER NOT NULL DEFAULT 0,
     create_time TEXT DEFAULT CURRENT_TIMESTAMP,
@@ -85,3 +87,17 @@ CREATE INDEX IF NOT EXISTS idx_oj_sub_problem ON cs_oj_submissions(problem_id);
 CREATE INDEX IF NOT EXISTS idx_oj_sub_student ON cs_oj_submissions(student_id);
 CREATE INDEX IF NOT EXISTS idx_oj_sub_status ON cs_oj_submissions(status);
 CREATE INDEX IF NOT EXISTS idx_oj_sub_time ON cs_oj_submissions(create_time);
+
+CREATE TABLE IF NOT EXISTS cs_oj_pass (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id INTEGER NOT NULL DEFAULT 0,
+    student_no TEXT DEFAULT '',
+    student_name TEXT DEFAULT '',
+    problem_id INTEGER NOT NULL DEFAULT 0,
+    verify_code TEXT NOT NULL,
+    score REAL NOT NULL DEFAULT 0,
+    submission_id INTEGER NOT NULL DEFAULT 0,
+    passed_time TEXT NOT NULL,
+    UNIQUE(student_id, problem_id),
+    UNIQUE(verify_code)
+);

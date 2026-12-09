@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+﻿﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -424,6 +424,7 @@
         </div>
         {if $account}
         <div class="top-links">
+            <a class="top-link" href="/verify"><i class="bi bi-patch-check"></i> 验证码核验</a>
             {if $isAdmin}
             {if $isSuper}
             <a class="top-link" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> 抽题控制台</a>
@@ -449,7 +450,10 @@
             </div>
         </div>
         {else /}
-        <button type="button" class="top-link auth-trigger" id="authOpen"><i class="bi bi-person"></i> 登录 / 注册</button>
+        <div class="top-links">
+            <a class="top-link" href="/verify"><i class="bi bi-patch-check"></i> 验证码核验</a>
+            <button type="button" class="top-link auth-trigger" id="authOpen"><i class="bi bi-person"></i> 登录 / 注册</button>
+        </div>
         {/if}
     </header>
 
@@ -527,6 +531,25 @@
                 <i class="bi bi-arrow-right sys-arrow"></i>
             </div>
         </a>
+
+        {if $sqlistId}
+        <a class="system-card" href="<?php echo $isAdmin ? '/admin/oj/problem/edit?id=' . $sqlistId : '/oj/problem?id=' . $sqlistId; ?>">
+            <div class="sys-brand">
+                <svg class="sys-glyph" viewBox="0 0 40 40" aria-hidden="true">
+                    <rect x="2" y="2" width="36" height="36" rx="9" fill="#A855F7"/>
+                    <path d="M11 13h18M11 20h18M11 27h18" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="8" cy="13" r="1.5" fill="#FFFFFF"/><circle cx="8" cy="20" r="1.5" fill="#FFFFFF"/><circle cx="8" cy="27" r="1.5" fill="#FFFFFF"/>
+                </svg>
+                <span class="sys-logo">SQ</span>
+            </div>
+            <div class="sys-name">顺序表在线练习</div>
+            <div class="sys-desc">只写函数 · 自动判题 · 通过生成报告验证码</div>
+            <div class="sys-foot">
+                <span class="sys-tag">已开放</span>
+                <i class="bi bi-arrow-right sys-arrow"></i>
+            </div>
+        </a>
+        {/if}
 
         <a class="system-card" href="<?php echo $isAdmin ? '/admin/hanwen' : '/hanwen'; ?>">
             <div class="sys-brand">

@@ -155,6 +155,8 @@ CREATE TABLE `cs_oj_problems` (
     `gen_language` varchar(20) NOT NULL DEFAULT '' COMMENT '随机数据生成器语言',
     `gen_code` longtext COMMENT '随机数据生成器代码',
     `random_cases` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '随机对拍组数，0关闭',
+    `driver_code` longtext COMMENT '函数实现题评测驱动（含main）',
+    `code_template` longtext COMMENT '学生编辑器预置代码',
     `is_public` tinyint(1) unsigned NOT NULL DEFAULT 1 COMMENT '1上架 0下架',
     `sort` int(11) NOT NULL DEFAULT 0,
     `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
@@ -212,5 +214,22 @@ CREATE TABLE `cs_oj_submissions` (
     KEY `idx_status` (`status`),
     KEY `idx_create_time` (`create_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='OJ提交记录';
+
+-- 在线判题：正式提交满分通过凭证
+DROP TABLE IF EXISTS `cs_oj_pass`;
+CREATE TABLE `cs_oj_pass` (
+    `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+    `student_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '学生ID',
+    `student_no` varchar(50) NOT NULL DEFAULT '' COMMENT '学号',
+    `student_name` varchar(50) NOT NULL DEFAULT '' COMMENT '姓名',
+    `problem_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '题目ID',
+    `verify_code` varchar(40) NOT NULL COMMENT '通过验证码',
+    `score` decimal(8,2) NOT NULL DEFAULT 0.00 COMMENT '通过得分',
+    `submission_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '首次通过提交ID',
+    `passed_time` datetime NOT NULL COMMENT '首次通过时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uniq_oj_pass_student_problem` (`student_id`,`problem_id`),
+    UNIQUE KEY `uniq_oj_pass_code` (`verify_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='OJ通过凭证';
 
 SET FOREIGN_KEY_CHECKS = 1;

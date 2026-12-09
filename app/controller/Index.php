@@ -38,6 +38,11 @@ class Index
         }
         unset($item);
 
+        $sqlistId = intval(Db::name('oj_problems')
+            ->where('title', '顺序表的基本操作')
+            ->where('is_public', 1)
+            ->value('id'));
+
         $isStudent = !empty($_SESSION['student_id']);
         $account = null;
         if ($isStudent) {
@@ -72,7 +77,49 @@ class Index
             'account'       => $account,
             'classList'     => Db::name('classes')->field('id,class_name')->order('id', 'asc')->select()->toArray(),
             'announcements' => $list,
+            'sqlistId'      => $sqlistId,
             'annJson'       => json_encode($list, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
+        ]);
+    }
+
+    /**
+     * 纸质报告中的做题通过验证码核验（教师无需登录学生账号）
+     */
+    public function verify()
+    {
+        $rawCode = input('code', null);
+        $submitted = $rawCode !== null;
+        $code = strtoupper(preg_replace('/\s+/', '', (string) $rawCode));
+        $result = null;
+        $error = '';
+
+        // 允许核验时省略分组横线，统一转换为 OJ-XXXX-XXXX-XXXX
+        if (preg_match('/^OJ([A-HJ-NP-Z2-9]{12})$/', $code, $matches)) {
+            $body = $matches[1];
+            $code = 'OJ-' . substr($body, 0, 4) . '-' . substr($body, 4, 4) . '-' . substr($body, 8, 4);
+        }
+
+        if ($submitted) {
+            if (!preg_match('/^OJ-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/', $code)) {
+                $error = '验证码格式不正确，请核对后重试';
+            } else {
+                $result = Db::name('oj_pass')->alias('v')
+                    ->join('oj_problems p', 'p.id = v.problem_id', 'left')
+                    ->where('v.verify_code', $code)
+                    ->field('v.student_no, v.student_name, v.verify_code, v.score, v.passed_time, p.title AS problem_title')
+                    ->find();
+                if (!$result) {
+                    $error = '未查询到该验证码，请确认抄写无误';
+                }
+            }
+        }
+
+        return view('index/verify', [
+            'systemTitle' => system_title(),
+            'code'        => $code,
+            'submitted'   => $submitted,
+            'result'      => $result,
+            'error'       => $error,
         ]);
     }
 
