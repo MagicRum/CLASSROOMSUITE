@@ -308,7 +308,7 @@ L 99
 I 6 60
 P
 D 1
-D 6
+D 5
 P
 TXT,
         'output' => <<<'TXT'
