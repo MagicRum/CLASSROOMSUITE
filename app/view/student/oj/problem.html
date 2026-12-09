@@ -602,15 +602,18 @@ function copyPassCode() {
 }
 
 function renderResult(data) {
+    var isSample = data.is_test === 2;
     if (data.is_test === 0 && data.status === 'ac' && data.verify_code) {
         document.getElementById('verifyCode').textContent = data.verify_code;
         document.getElementById('verifyLink').href = '/verify?code=' + encodeURIComponent(data.verify_code);
         document.getElementById('passPanel').style.display = '';
     }
     var statusEl = document.getElementById('resultStatus');
-    statusEl.textContent = data.status_text || STATUS_TEXT[data.status] || data.status;
+    statusEl.textContent = isSample && data.status === 'ac'
+        ? '公开样例通过'
+        : (data.status_text || STATUS_TEXT[data.status] || data.status);
     statusEl.className = 'oj-result-status ' + (data.status === 'ac' ? 'text-success' : (data.status === 'pending' || data.status === 'judging' ? 'text-info' : 'text-danger'));
-    document.getElementById('resultScore').textContent = '得分 ' + data.score;
+    document.getElementById('resultScore').textContent = isSample ? '样例自测 · 不计入成绩' : '得分 ' + data.score;
     document.getElementById('resultTime').textContent = '最大耗时 ' + data.time_used + ' ms';
     document.getElementById('resultMemory').textContent = '最大内存 ' + data.memory_used + ' KB';
 
@@ -646,7 +649,7 @@ function renderResult(data) {
             + '<td><span class="badge ' + badgeClass(c.status) + '">' + (STATUS_TEXT[c.status] || c.status) + '</span></td>'
             + '<td>' + c.time + ' ms</td>'
             + '<td>' + c.memory + ' KB</td>'
-            + '<td>' + c.score + '</td>'
+            + '<td>' + (isSample ? '—' : c.score) + '</td>'
             + '</tr>';
     }
     body.innerHTML = html;
