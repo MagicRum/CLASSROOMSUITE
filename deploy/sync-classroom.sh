@@ -1,28 +1,48 @@
 #!/bin/bash
 # +----------------------------------------------------------------------
-# | 内网自动同步脚本（运行在内网服务器，以 li 用户执行）
-# | 原理：轮询腾讯云站点当前提交号，有变化时从腾讯云站点目录 rsync 代码
-# | 仅同步可写目录 app/route/bin/database/public，保留 runtime、config、vendor、.env
+# | 内网代码同步脚本（运行在内网服务器，以 li 用户执行）
+# | 校园网封禁出站 22 端口，使用 HTTP 拉取云端代码包
+# | 仅同步 app/route/bin/database/public，保留 runtime、config、vendor、.env
 # +----------------------------------------------------------------------
 
 SITE=/var/www/classroom
-SRCROOT=/www/wwwroot/43.160.248.111
-TENCENT=root@43.160.248.111
+BASE=http://43.160.248.111/_sync_50dabe1cf7629384
 STAMP=$HOME/.classroom_sync_sha
-SSH_OPT="-o BatchMode=yes -o ConnectTimeout=8"
 
-latest=$(ssh $SSH_OPT "$TENCENT" "cd $SRCROOT && git rev-parse HEAD" 2>/dev/null) || exit 0
+latest=$(curl -fsS --max-time 10 "$BASE/version.txt" 2>/dev/null | tr -d '\r\n ')
 [ -n "$latest" ] || exit 0
 current=$(cat "$STAMP" 2>/dev/null)
 [ "$latest" = "$current" ] && exit 0
 
+TMP=$(mktemp -d /tmp/cls-sync.XXXXXX) || exit 1
+trap 'rm -rf "$TMP"' EXIT
+
+curl -fsS --max-time 300 -o "$TMP/code.tar.gz" "$BASE/code.tar.gz" || exit 1
+mkdir -p "$TMP/src" || exit 1
+tar -xzf "$TMP/code.tar.gz" -C "$TMP/src" || exit 1
+[ -d "$TMP/src/app" ] || exit 1
+
 set -e
 for d in app route bin database; do
-    rsync -r --no-perms --no-times --delete -e "ssh $SSH_OPT" "$TENCENT:$SRCROOT/$d/" "$SITE/$d/"
+    rsync -r --no-perms --no-times --delete "$TMP/src/$d/" "$SITE/$d/"
 done
-# assets 目录在内网属于 www-data 且不可写，保持内网原样
-rsync -r --no-perms --no-times --delete --exclude 'assets/' --exclude 'uploads/' \
-    -e "ssh $SSH_OPT" "$TENCENT:$SRCROOT/public/" "$SITE/public/"
+
+# assets/uploads/static 属于 www-data，默认保持内网原样
+rsync -r --no-perms --no-times --delete \
+    --exclude 'assets/' --exclude 'uploads/' --exclude 'static/' \
+    "$TMP/src/public/" "$SITE/public/"
+
+# 只有代码包确实包含 static 时才替换，避免把现有静态资源误移走
+if [ -d "$TMP/src/public/static" ] && ! diff -rq "$TMP/src/public/static" "$SITE/public/static" >/dev/null 2>&1; then
+    OLD="$SITE/public/.static-old-$(date +%s)"
+    mv "$SITE/public/static" "$OLD"
+    if mv "$TMP/src/public/static" "$SITE/public/static"; then
+        echo "$(date '+%F %T') static replaced, old kept at $OLD"
+    else
+        mv "$OLD" "$SITE/public/static"
+        exit 1
+    fi
+fi
 
 echo "$latest" > "$STAMP"
 echo "$(date '+%F %T') synced ${current:-none} -> $latest"

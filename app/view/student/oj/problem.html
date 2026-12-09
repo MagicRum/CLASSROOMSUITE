@@ -285,6 +285,7 @@ var monacoEditor = null;
 var currentLang = null;
 var pollTimer = null;
 var pollCount = 0;
+var pollSeq = 0;
 
 function fallbackEl() { return document.getElementById('codeFallback'); }
 
@@ -529,8 +530,10 @@ function submitCode(isTest) {
 }
 
 function startPolling(id, isTest) {
-    if (pollTimer) clearInterval(pollTimer);
+    if (pollTimer) clearTimeout(pollTimer);
+    var seq = ++pollSeq;
     pollCount = 0;
+    var errors = 0;
     var card = document.getElementById('resultCard');
     card.style.display = '';
     setTimeout(function () { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60);
@@ -543,37 +546,51 @@ function startPolling(id, isTest) {
     document.getElementById('compileLogWrap').style.display = 'none';
     document.getElementById('caseBody').innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">等待判题结果</td></tr>';
 
+    function stop() {
+        if (pollTimer) clearTimeout(pollTimer);
+        pollTimer = null;
+        finishButtons();
+    }
+    function schedule() {
+        if (seq === pollSeq) { pollTimer = setTimeout(tick, 1500); }
+    }
     function tick() {
+        if (seq !== pollSeq) return;
+        if (document.hidden) { schedule(); return; }
         pollCount++;
         fetch('/oj/status?id=' + id)
             .then(function (r) { return r.json(); })
             .then(function (d) {
+                if (seq !== pollSeq) return;
+                errors = 0;
                 if (d.code !== 1) {
-                    clearInterval(pollTimer);
-                    finishButtons();
+                    stop();
                     showAlert(d.msg || '查询判题状态失败', 'danger');
                     return;
                 }
                 renderResult(d.data);
                 if (d.data.status !== 'pending' && d.data.status !== 'judging') {
-                    clearInterval(pollTimer);
-                    finishButtons();
-                } else if (pollCount > 180) {
-                    clearInterval(pollTimer);
-                    finishButtons();
+                    stop();
+                } else if (pollCount >= 120) {
+                    stop();
                     showAlert('判题时间较长，请稍后到「我的提交」查看结果', 'warning');
+                } else {
+                    schedule();
                 }
             })
             .catch(function () {
-                if (pollCount > 20) {
-                    clearInterval(pollTimer);
-                    finishButtons();
+                if (seq !== pollSeq) return;
+                errors++;
+                if (errors >= 5) {
+                    stop();
+                    showAlert('网络连接不稳定，请稍后到「我的提交」查看结果', 'warning');
+                } else {
+                    schedule();
                 }
             });
     }
 
     tick();
-    pollTimer = setInterval(tick, 800);
 }
 
 function finishButtons() {

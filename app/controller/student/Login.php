@@ -44,6 +44,7 @@ class Login
             return json(['code' => 0, 'msg' => '学号或密码错误']);
         }
 
+        session_regenerate_id(true);
         $_SESSION['student_id'] = $student->id;
         $_SESSION['student_user'] = [
             'id'         => $student->id,
@@ -72,6 +73,7 @@ class Login
     public function logout()
     {
         unset($_SESSION['student_id'], $_SESSION['student_user']);
+        session_regenerate_id(true);
         return redirect('/student/login');
     }
 }

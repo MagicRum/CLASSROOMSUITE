@@ -86,7 +86,7 @@ class JudgeService
 
     /**
      * 消费队列：最多处理 limit 条待判题记录
-     * 使用文件锁避免多个入口同时判题
+     * 最多两个 worker；runOne 的原子认领避免重复判题
      */
     public static function runPending($limit = 1)
     {
@@ -95,12 +95,20 @@ class JudgeService
         if (!is_dir($lockDir)) {
             @mkdir($lockDir, 0777, true);
         }
-        $fp = @fopen($lockDir . DIRECTORY_SEPARATOR . 'queue.lock', 'c');
-        if (!$fp) {
-            return 0;
+
+        $fp = null;
+        for ($slot = 0; $slot < 2; $slot++) {
+            $candidate = @fopen($lockDir . DIRECTORY_SEPARATOR . 'worker_' . $slot . '.lock', 'c');
+            if (!$candidate) {
+                continue;
+            }
+            if (flock($candidate, LOCK_EX | LOCK_NB)) {
+                $fp = $candidate;
+                break;
+            }
+            fclose($candidate);
         }
-        if (!flock($fp, LOCK_EX | LOCK_NB)) {
-            fclose($fp);
+        if (!$fp) {
             return 0;
         }
 
@@ -111,8 +119,25 @@ class JudgeService
                 if (!$id) {
                     break;
                 }
-                self::runOne(intval($id));
-                $done++;
+                try {
+                    if (self::runOne(intval($id))) {
+                        $done++;
+                    }
+                } catch (\Throwable $e) {
+                    error_log('OJ judge #' . $id . ': ' . $e->getMessage());
+                    $failed = Db::name('oj_submissions')
+                        ->where('id', $id)
+                        ->where('status', 'judging')
+                        ->update([
+                            'status'      => 'se',
+                            'compile_log' => '判题服务异常，请重新提交或联系教师',
+                            'result_json' => '[]',
+                            'judge_time'  => date('Y-m-d H:i:s'),
+                        ]);
+                    if ($failed) {
+                        $done++;
+                    }
+                }
             }
         } finally {
             flock($fp, LOCK_UN);
@@ -130,6 +155,30 @@ class JudgeService
         if (!is_file($script)) {
             return false;
         }
+
+        // 合并提交与状态轮询触发的启动请求，避免高峰期产生大量无效进程
+        $lockDir = runtime_path() . 'oj';
+        if (!is_dir($lockDir)) {
+            @mkdir($lockDir, 0777, true);
+        }
+        $spawnFile = $lockDir . DIRECTORY_SEPARATOR . 'spawn.lock';
+        $isNewSpawnFile = !is_file($spawnFile);
+        $gate = @fopen($spawnFile, 'c');
+        if (!$gate || !flock($gate, LOCK_EX | LOCK_NB)) {
+            if ($gate) {
+                fclose($gate);
+            }
+            return false;
+        }
+        clearstatcache(true, $spawnFile);
+        $lastSpawn = $isNewSpawnFile ? 0 : (int) @filemtime($spawnFile);
+        if ($lastSpawn && time() - $lastSpawn < 2) {
+            flock($gate, LOCK_UN);
+            fclose($gate);
+            return false;
+        }
+        @touch($spawnFile);
+
         $php = self::cliPhpBinary();
         if (DIRECTORY_SEPARATOR === '\\') {
             $cmd = 'start /B "" "' . $php . '" "' . $script . '" > NUL 2>&1';
@@ -140,6 +189,8 @@ class JudgeService
         } else {
             @exec(escapeshellarg($php) . ' ' . escapeshellarg($script) . ' > /dev/null 2>&1 &');
         }
+        flock($gate, LOCK_UN);
+        fclose($gate);
         return true;
     }
 

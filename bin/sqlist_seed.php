@@ -268,19 +268,21 @@ $cases = [
     ['满表插入与查找', "Z\nI 1 999\nN\nL 50\nL 9999\n", "0\n100\n50\n0\n", 2],
 ];
 
-Db::name('oj_test_cases')->where('problem_id', $problemId)->delete();
-foreach ($cases as $index => $case) {
-    Db::name('oj_test_cases')->insert([
-        'problem_id' => $problemId,
-        'name'       => $case[0],
-        'input'      => $case[1],
-        'output'     => $case[2],
-        'score'      => 20,
-        'type'       => $case[3],
-        'enabled'    => 1,
-        'sort'       => $index + 1,
-        'create_time' => date('Y-m-d H:i:s'),
-    ]);
-}
+Db::transaction(function () use ($problemId, $cases) {
+    Db::name('oj_test_cases')->where('problem_id', $problemId)->delete();
+    foreach ($cases as $index => $case) {
+        Db::name('oj_test_cases')->insert([
+            'problem_id' => $problemId,
+            'name'       => $case[0],
+            'input'      => $case[1],
+            'output'     => $case[2],
+            'score'      => 20,
+            'type'       => $case[3],
+            'enabled'    => 1,
+            'sort'       => $index + 1,
+            'create_time' => date('Y-m-d H:i:s'),
+        ]);
+    }
+});
 
 echo "顺序表题目已就绪，ID={$problemId}，测试用例=5，通过验证码表已就绪。\n";

@@ -16,6 +16,8 @@ return [
             'type'            => 'sqlite',
             'database'        => env('database.database', runtime_path() . 'classroom.sqlite'),
             'prefix'          => env('database.prefix', 'cs_'),
+            // 多 worker 写回结果时等待短暂锁释放，避免立即报 database is locked
+            'params'          => [\PDO::ATTR_TIMEOUT => 5],
         ],
 
         // MySQL —— 宝塔服务器部署用
