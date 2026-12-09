@@ -47,6 +47,10 @@ class StudentAuth
             return redirect('/admin/oj/problem');
         }
 
-        return redirect('/');
+        // 保存完整站内地址，登录成功后返回学生原先访问的页面
+        return redirect('/student/login?' . http_build_query([
+            'from'     => $isOj ? 'oj' : '',
+            'redirect' => $request->url(),
+        ]));
     }
 }

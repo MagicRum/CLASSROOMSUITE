@@ -13,10 +13,11 @@ class Login
     {
         $from = input('get.from', '');
         $from = $from === 'oj' ? 'oj' : '';
+        $redirect = $this->safeRedirect(input('get.redirect', ''), $from);
         if (!empty($_SESSION['student_id'])) {
-            return redirect($from === 'oj' ? '/oj' : '/student/home');
+            return redirect($redirect);
         }
-        return view('student/login/index', ['from' => $from]);
+        return view('student/login/index', ['from' => $from, 'redirect' => $redirect]);
     }
 
     /**
@@ -51,7 +52,21 @@ class Login
             'class_id'   => $student->class_id,
         ];
 
-        return json(['code' => 1, 'msg' => '登录成功', 'url' => $from === 'oj' ? '/oj' : '/student/home']);
+        $redirect = $this->safeRedirect(input('post.redirect', ''), $from);
+        return json(['code' => 1, 'msg' => '登录成功', 'url' => $redirect]);
+    }
+
+    /**
+     * 仅允许站内路径，防止登录回跳被用作外部跳转
+     */
+    protected function safeRedirect($target, $from = '')
+    {
+        $target = trim((string) $target);
+        if ($target !== '' && $target[0] === '/' && strpos($target, '//') !== 0
+            && strpos($target, '\\') === false && !preg_match('/[\r\n]/', $target)) {
+            return $target;
+        }
+        return $from === 'oj' ? '/oj' : '/student/home';
     }
 
     public function logout()

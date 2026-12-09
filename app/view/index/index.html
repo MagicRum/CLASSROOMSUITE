@@ -950,8 +950,10 @@
         register: document.getElementById('lpRegister')
     };
     var tabs = modal.querySelectorAll('.lp-tab');
+    var loginTarget = '';
 
-    function openModal() {
+    function openModal(target) {
+        loginTarget = typeof target === 'string' ? target : '';
         if (modal.classList.contains('open')) return;
         modal.classList.add('open');
         document.body.style.overflow = 'hidden';
@@ -967,7 +969,7 @@
         document.body.style.overflow = '';
     }
 
-    if (trigger) trigger.addEventListener('click', openModal);
+    if (trigger) trigger.addEventListener('click', function () { openModal(''); });
     modal.querySelectorAll('[data-auth-close]').forEach(function (b) {
         b.addEventListener('click', closeModal);
     });
@@ -983,7 +985,7 @@
         var card = e.target.closest ? e.target.closest('.system-card') : null;
         if (!card) return;
         e.preventDefault();
-        openModal();
+        openModal(card.getAttribute('href') || '');
     });
 
     function setMsg(text, ok) {
@@ -1026,7 +1028,7 @@
         var pwd = document.getElementById('stuPwd').value;
         if (!no || !pwd) { setMsg('请输入学号和密码', false); return; }
         busy(forms.student, true);
-        send('/student/login/doLogin', {student_no: no, password: pwd}).then(function (d) {
+        send('/student/login/doLogin', {student_no: no, password: pwd, redirect: loginTarget}).then(function (d) {
             if (d.code === 1) {
                 setMsg(d.msg, true);
                 location.href = d.url || '/';
