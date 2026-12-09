@@ -459,13 +459,15 @@ TXT,
     ],
 ];
 
-Db::name('oj_test_cases')->where('problem_id', $problemId)->delete();
-foreach ($cases as $case) {
-    Db::name('oj_test_cases')->insert(array_merge($case, [
-        'problem_id' => $problemId,
-        'enabled' => 1,
-        'create_time' => date('Y-m-d H:i:s'),
-    ]));
-}
+Db::transaction(function () use ($problemId, $cases) {
+    Db::name('oj_test_cases')->where('problem_id', $problemId)->delete();
+    foreach ($cases as $case) {
+        Db::name('oj_test_cases')->insert(array_merge($case, [
+            'problem_id' => $problemId,
+            'enabled' => 1,
+            'create_time' => date('Y-m-d H:i:s'),
+        ]));
+    }
+});
 
 echo "单链表题目已就绪，ID={$problemId}，测试用例=" . count($cases) . "\n";
