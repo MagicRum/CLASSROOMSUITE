@@ -76,6 +76,10 @@ Route::group('oj', function () {
 // 索引路由放最后，避免贪婪匹配拦截具体动作
 Route::rule('oj', 'student.Oj/index')->middleware(\app\middleware\StudentAuth::class);
 
+// ============== 课堂练习 - 学生端 ==============
+Route::rule('practice/problem', 'student.Oj/problem')->middleware(\app\middleware\StudentAuth::class);
+Route::rule('practice', 'student.Oj/index')->middleware(\app\middleware\StudentAuth::class);
+
 // ============== 翰文杯报名 - 学生端 ==============
 Route::group('hanwen', function () {
     Route::rule('saveAlgo', 'student.Hanwen/saveAlgo');

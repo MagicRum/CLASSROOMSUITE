@@ -252,7 +252,8 @@
             $__seg = explode('/', strtolower(request()->pathinfo()));
             $cur = $__seg[1] ?? '';
             $subSeg = $__seg[2] ?? '';
-            $isOj = (($__seg[0] ?? '') === 'oj');
+            $isPractice = (($__seg[0] ?? '') === 'practice');
+            $isOj = (($__seg[0] ?? '') === 'oj') || $isPractice;
             $ojSeg = $isOj ? ($__seg[1] ?? '') : '';
             $isHw = (($__seg[0] ?? '') === 'hanwen');
             ?>
@@ -299,10 +300,13 @@
                     </svg>
                     <span class="logo-wordmark">OJS</span>
                 </div>
-                <div class="logo-name">在线判题系统</div>
+                <div class="logo-name"><?php echo $isPractice ? '课堂练习' : '在线判题系统'; ?></div>
             </div>
             <div class="side-section">学习功能</div>
-            <a href="/oj" class="<?php echo ($ojSeg==='' || $ojSeg==='problem') ? 'active' : ''; ?>">
+            <a href="/practice" class="<?php echo $isPractice ? 'active' : ''; ?>">
+                <i class="bi bi-pencil-square"></i> 课堂练习
+            </a>
+            <a href="/oj" class="<?php echo !$isPractice && ($ojSeg==='' || $ojSeg==='problem') ? 'active' : ''; ?>">
                 <i class="bi bi-journal-code"></i> 题库
             </a>
             <a href="/oj/records" class="<?php echo $ojSeg==='records' ? 'active' : ''; ?>">

@@ -1,21 +1,19 @@
 {extend name="student/layout/index" /}
-{block name="title"}在线判题{/block}
+{block name="title"}{if $isPractice}课堂练习{else/}在线判题{/if}{/block}
 {block name="content"}
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h4 class="mb-1">题库</h4>
-        <div class="text-muted small">选择题目开始作答，提交后可查看逐用例评测结果</div>
-    </div>
+    <h4 class="mb-0">{if $isPractice}课堂练习{else/}题库{/if}</h4>
     <a href="/oj/records" class="btn btn-outline-secondary btn-sm"><i class="bi bi-clock-history"></i> 我的提交</a>
 </div>
 
 <div class="card mb-3">
     <div class="card-body">
-        <form class="row g-2 align-items-end" method="get" action="/oj">
-            <div class="col-md-4">
+        <form class="row g-2 align-items-end" method="get" action="{$listUrl}">
+            <div class="{if $isPractice}col-md-6{else/}col-md-4{/if}">
                 <label class="form-label small">关键词</label>
                 <input type="text" name="keyword" class="form-control form-control-sm" value="{$keyword}" placeholder="题目标题">
             </div>
+            {if !$isPractice}
             <div class="col-md-3">
                 <label class="form-label small">分类</label>
                 <select name="category_id" class="form-select form-select-sm">
@@ -25,6 +23,7 @@
                     {/volist}
                 </select>
             </div>
+            {/if}
             <div class="col-md-2">
                 <label class="form-label small">难度</label>
                 <select name="difficulty" class="form-select form-select-sm">
@@ -36,7 +35,7 @@
             </div>
             <div class="col-md-auto">
                 <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-search"></i> 筛选</button>
-                <a href="/oj" class="btn btn-outline-secondary btn-sm">重置</a>
+                <a href="{$listUrl}" class="btn btn-outline-secondary btn-sm">重置</a>
             </div>
         </form>
     </div>
@@ -69,7 +68,7 @@
                         {/if}
                     </td>
                     <td>
-                        <a href="/oj/problem?id={$item.id}" class="text-decoration-none">{$item.title}</a>
+                        <a href="{$problemUrl}?id={$item.id}" class="text-decoration-none">{$item.title}</a>
                         {if $item.tags}<div class="text-muted small">{$item.tags}</div>{/if}
                     </td>
                     <td class="text-muted small">{$catMap[$item['category_id']]}</td>
@@ -86,12 +85,12 @@
                         {/if}
                     </td>
                     <td>
-                        <a href="/oj/problem?id={$item.id}" class="btn btn-sm btn-outline-primary">作答</a>
+                        <a href="{$problemUrl}?id={$item.id}" class="btn btn-sm btn-outline-primary">作答</a>
                     </td>
                 </tr>
                 {/volist}
                 {if $list->isEmpty()}
-                <tr><td colspan="6" class="text-center text-muted py-4">暂无已上架题目</td></tr>
+                <tr><td colspan="6" class="text-center text-muted py-4">{if $isPractice}暂无课堂练习{else/}暂无已上架题目{/if}</td></tr>
                 {/if}
             </tbody>
         </table>

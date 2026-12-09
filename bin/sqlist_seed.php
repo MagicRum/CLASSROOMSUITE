@@ -91,45 +91,93 @@ int main() {
 CPP;
 
 $codeTemplate = <<<'CPP'
-#include <iostream>
-using namespace std;
+#include <iostream>                 // 引入输入输出流，cout、endl 来自此处
+#include <cstdlib>                  // 引入 exit()，用于内存分配失败时退出
+using namespace std;                // 使用标准命名空间，省略 std:: 前缀
 
-#define MAXSIZE 100
-#define OK 1
-#define ERROR 0
-typedef int ElemType;
-typedef int Status;
+#define OK 1                        // 操作成功状态码
+#define ERROR 0                     // 操作失败状态码
+#define OVERFLOW -1                 // 内存分配失败状态码
+typedef int Status;                 // 函数返回值类型，取值为上述三个状态码
+typedef int ElemType;               // 表中元素类型，本实验定义为 int
+#define MAXSIZE 100                 // 顺序表能容纳的最大元素个数
+
+// 固定结构定义（学生不得修改函数名、参数顺序与引用方式）
 typedef struct {
-    ElemType *elem;
-    int length;
+    ElemType *elem;                 // 动态数组首地址，指向堆上连续分配的元素
+    int length;                     // 当前有效元素个数（表长）
 } SqList;
 
-Status InitList_Sq(SqList &L) {
-    L.elem = new ElemType[MAXSIZE];
-    L.length = 0;
-    return OK;
+// 1. 初始化顺序表：申请连续空间，构造空表
+Status InitList_Sq(SqList &L)
+{
+    // TODO：学生在此填写
+    // （1）用 new 申请 MAXSIZE 个 ElemType 的连续空间，首地址存入 L.elem
+    // （2）若申请失败（L.elem 为空指针），exit(OVERFLOW)
+    // （3）将 L.length 置 0，表示空表，返回 OK
+
 }
 
-Status ListInsert_Sq(SqList &L, int i, ElemType e) {
-    // TODO：判断位序和表满，移动元素并插入
-    return ERROR;
+// 2. 在第 i 位插入元素 e（位序从 1 开始）
+Status ListInsert_Sq(SqList &L, int i, ElemType e)
+{
+    // TODO：学生在此填写
+    // （1）判断位置是否合法：i<1 或 i>L.length+1，返回 ERROR
+    // （2）判断表是否已满：L.length>=MAXSIZE，返回 ERROR
+    // （3）从最后一个有效元素起，由后往前将元素后移，腾出第 i 位
+    // （4）新元素存入下标 i-1，表长加一，返回 OK
+
 }
 
-Status ListDelete_Sq(SqList &L, int i, ElemType &e) {
-    // TODO：判断位序，保存被删元素，移动元素并删除
-    return ERROR;
+// 3. 删除第 i 位元素，被删元素通过引用 e 带回给调用者
+Status ListDelete_Sq(SqList &L, int i, ElemType &e)
+{
+    // TODO：学生在此填写
+    // （1）判断位置：i<1 或 i>L.length，返回 ERROR
+    // （2）先把被删位置的元素存入引用参数 e
+    // （3）从被删位的下一位起，由前往后将后续元素前移覆盖
+    // （4）表长减一，返回 OK
+
 }
 
-int LocateElem_Sq(SqList L, ElemType e) {
-    // TODO：找到返回位序（从 1 开始），找不到返回 0
+// 4. 按值查找 e，返回位序；找不到返回 0
+int LocateElem_Sq(SqList L, ElemType e)
+{
+    // TODO：学生在此填写
+    // （1）顺序遍历所有有效元素
+    // （2）元素相等时返回位序 j+1（注意不是下标 j）
+    // （3）遍历结束仍未找到，返回 0
+
+}
+
+// 5. 打印表中有效元素，空格分隔，末尾换行
+void PrintList_Sq(SqList L)
+{
+    // TODO：学生在此填写
+    // （1）循环只到 L.length，不能按 MAXSIZE 遍历
+    // （2）输出当前元素，元素间用一个空格分隔
+    // （3）全部输出完后输出 endl 换行
+
+}
+
+// 本地调试主函数（提交实验系统前必须删除）
+int main()
+{
+    SqList L;
+    ElemType e;
+
+    InitList_Sq(L);
+
+    ListInsert_Sq(L, 1, 10);
+    ListInsert_Sq(L, 2, 20);
+    ListInsert_Sq(L, 2, 15);
+    PrintList_Sq(L);                    // 预期输出：10 15 20
+
+    ListDelete_Sq(L, 2, e);
+    PrintList_Sq(L);                    // 预期输出：10 20
+
+    cout << LocateElem_Sq(L, 20) << endl;  // 预期输出：2
     return 0;
-}
-
-void PrintList_Sq(SqList L) {
-    for (int i = 0; i < L.length; i++) {
-        cout << L.elem[i] << " ";
-    }
-    cout << endl;
 }
 CPP;
 
@@ -149,20 +197,32 @@ $sampleOutput = <<<'TXT'
 TXT;
 
 $description = <<<'HTML'
-<p>顺序表采用动态数组存储，最大容量为 <code>MAXSIZE = 100</code>，元素类型为 <code>int</code>。编辑器已给出结构定义、初始化和打印函数，请补全插入、删除和查找函数。</p>
+<p>顺序表采用动态数组存储，最大容量为 <code>MAXSIZE = 100</code>，元素类型为 <code>int</code>。请按模板补全五个函数。</p>
 <ol>
+    <li><code>InitList_Sq</code>：申请存储空间并构造空表。</li>
     <li><code>ListInsert_Sq</code>：在第 <code>i</code> 个位置插入元素，位序从 1 开始；成功返回 1，表满或位序非法返回 0。</li>
     <li><code>ListDelete_Sq</code>：删除第 <code>i</code> 个元素，并通过引用参数 <code>e</code> 返回被删元素；成功返回 1，位序非法返回 0。</li>
     <li><code>LocateElem_Sq</code>：返回第一个等于 <code>e</code> 的元素位序，找不到返回 0。</li>
+    <li><code>PrintList_Sq</code>：打印全部有效元素，元素间以空格分隔，末尾换行。</li>
 </ol>
-<p><strong>只需实现函数，不要编写 main 函数。</strong>系统会自动拼接评测驱动并执行测试。</p>
+<p><strong>模板中的 main 仅供本地调试，提交实验系统前必须删除。</strong>在线评测会自动拼接评测驱动。</p>
 HTML;
 $inputDesc = '<p>输入由系统评测驱动读取。操作包括：<code>I i e</code> 插入、<code>D i</code> 删除、<code>L e</code> 查找、<code>P</code> 打印、<code>N</code> 输出长度。</p>';
 $outputDesc = '<p>插入和查找各输出一个整数；删除输出“返回值 被删元素”，删除失败时被删元素为 -1；打印按元素顺序输出，元素间以空格分隔。</p>';
 $hint = '<p>插入、删除的合法位序均为 <code>1 ≤ i ≤ L.length + 1</code> 或删除时的 <code>1 ≤ i ≤ L.length</code>。注意移动元素时的循环方向。</p>';
 
+$categoryId = intval(Db::name('oj_categories')->where('name', '课堂练习')->value('id'));
+if (!$categoryId) {
+    $categoryId = intval(Db::name('oj_categories')->insertGetId([
+        'name'        => '课堂练习',
+        'parent_id'   => 0,
+        'sort'        => 0,
+        'create_time' => date('Y-m-d H:i:s'),
+    ]));
+}
+
 $data = [
-    'category_id'   => 0,
+    'category_id'   => $categoryId,
     'title'         => '顺序表的基本操作',
     'description'   => $description,
     'input_desc'    => $inputDesc,

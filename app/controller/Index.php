@@ -38,11 +38,6 @@ class Index
         }
         unset($item);
 
-        $sqlistId = intval(Db::name('oj_problems')
-            ->where('title', '顺序表的基本操作')
-            ->where('is_public', 1)
-            ->value('id'));
-
         $isStudent = !empty($_SESSION['student_id']);
         $account = null;
         if ($isStudent) {
@@ -77,7 +72,6 @@ class Index
             'account'       => $account,
             'classList'     => Db::name('classes')->field('id,class_name')->order('id', 'asc')->select()->toArray(),
             'announcements' => $list,
-            'sqlistId'      => $sqlistId,
             'annJson'       => json_encode($list, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
         ]);
     }

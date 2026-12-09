@@ -42,7 +42,8 @@ class StudentAuth
 
         // 判题系统（/oj）区分入口来源：教师已登录时直接进教师端判题管理
         $path = strtolower(trim($request->pathinfo(), '/'));
-        $isOj = $path === 'oj' || strpos($path, 'oj/') === 0;
+        $isOj = $path === 'oj' || strpos($path, 'oj/') === 0
+            || $path === 'practice' || strpos($path, 'practice/') === 0;
         if ($isOj && !empty($_SESSION['admin_id'])) {
             return redirect('/admin/oj/problem');
         }

@@ -21,18 +21,27 @@ class Oj
     public function index()
     {
         $student = $this->student();
+        $isPractice = strtolower(trim(request()->pathinfo(), '/')) === 'practice';
         $keyword = trim(input('keyword', ''));
         $difficulty = intval(input('difficulty', 0));
-        $categoryId = intval(input('category_id', 0));
+        $categoryId = $isPractice ? 0 : intval(input('category_id', 0));
+        $practiceCategoryId = 0;
+        if ($isPractice) {
+            $practiceCategoryId = intval(Db::name('oj_categories')->where('name', '课堂练习')->value('id'));
+            $categoryId = $practiceCategoryId;
+        }
 
         $query = Db::name('oj_problems')->where('is_public', 1);
+        if ($isPractice) {
+            $query->where('category_id', $practiceCategoryId ?: -1);
+        }
         if ($keyword !== '') {
             $query->where('title', 'like', '%' . $keyword . '%');
         }
         if ($difficulty) {
             $query->where('difficulty', $difficulty);
         }
-        if ($categoryId) {
+        if (!$isPractice && $categoryId) {
             $query->where('category_id', $categoryId);
         }
         $list = $query->order('sort', 'asc')->order('id', 'asc')->paginate([
@@ -57,7 +66,11 @@ class Oj
             }
         }
 
-        $categories = Db::name('oj_categories')->order('sort', 'asc')->select();
+        $categoryQuery = Db::name('oj_categories')->order('sort', 'asc');
+        if ($isPractice) {
+            $categoryQuery->where('id', $practiceCategoryId);
+        }
+        $categories = $categoryQuery->select();
 
         return view('student/oj/index', [
             'list'          => $list,
@@ -67,6 +80,9 @@ class Oj
             'keyword'       => $keyword,
             'difficulty'    => $difficulty,
             'category_id'   => $categoryId,
+            'isPractice'    => $isPractice,
+            'listUrl'       => $isPractice ? '/practice' : '/oj',
+            'problemUrl'    => $isPractice ? '/practice/problem' : '/oj/problem',
         ]);
     }
 
@@ -76,9 +92,15 @@ class Oj
     public function problem()
     {
         $id = intval(input('id', 0));
-        $problem = Db::name('oj_problems')->where('id', $id)->where('is_public', 1)->find();
+        $isPractice = strtolower(trim(request()->pathinfo(), '/')) === 'practice/problem';
+        $problemQuery = Db::name('oj_problems')->where('id', $id)->where('is_public', 1);
+        if ($isPractice) {
+            $practiceCategoryId = intval(Db::name('oj_categories')->where('name', '课堂练习')->value('id'));
+            $problemQuery->where('category_id', $practiceCategoryId ?: -1);
+        }
+        $problem = $problemQuery->find();
         if (!$problem) {
-            return redirect('/oj');
+            return redirect($isPractice ? '/practice' : '/oj');
         }
 
         $samples = Db::name('oj_test_cases')
@@ -140,6 +162,8 @@ class Oj
             'best'          => $best,
             'myCount'       => $myCount,
             'passCode'      => $passCode,
+            'isPractice'    => $isPractice,
+            'backUrl'       => $isPractice ? '/practice' : '/oj',
         ]);
     }
 

@@ -111,7 +111,7 @@
         </div>
     </div>
     <div class="d-flex gap-2">
-        <a href="/oj" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> 返回题库</a>
+        <a href="{$backUrl}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> {if $isPractice}返回课堂练习{else/}返回题库{/if}</a>
         <a href="/oj/records" class="btn btn-outline-secondary btn-sm"><i class="bi bi-clock-history"></i> 我的提交</a>
     </div>
 </div>
@@ -119,10 +119,7 @@
 <div class="row g-3">
     <div class="col-xl-5 oj-statement-col">
         <div class="card">
-            <div class="card-header py-2 d-flex justify-content-between align-items-center">
-                <span>题目描述</span>
-                <span class="text-muted small">只读，可独立滚动</span>
-            </div>
+            <div class="card-header py-2">题目描述</div>
             <div class="card-body oj-scroll">
                 <div class="oj-statement" id="problemDesc">{$problem.description|raw}</div>
 
@@ -175,7 +172,6 @@
                             </option>
                             {/volist}
                         </select>
-                        <span class="text-muted small ms-auto" id="saveHint">代码会自动保存到本机</span>
                         <button type="button" class="btn btn-outline-secondary btn-sm" id="btnExpand" onclick="toggleExpand()" title="放大编辑区">
                             <i class="bi bi-arrows-fullscreen"></i>
                         </button>
@@ -311,14 +307,6 @@ function loadCode(lang) {
 function saveCode() {
     if (!currentLang) return;
     try { localStorage.setItem(storageKey(currentLang), getCode()); } catch (e) {}
-    var hint = document.getElementById('saveHint');
-    hint.textContent = '已保存到本机';
-    setTimeout(function () { hint.textContent = '代码会自动保存到本机'; }, 1200);
-}
-
-function editorHint(text) {
-    var hint = document.getElementById('saveHint');
-    if (hint) { hint.textContent = text; }
 }
 
 function initMonaco(retry) {
@@ -327,7 +315,7 @@ function initMonaco(retry) {
         if (retry < 20) {
             setTimeout(function () { initMonaco(retry + 1); }, 400);
         } else {
-            editorHint('代码高亮组件加载失败，已使用纯文本编辑（语法检查仍可用）');
+            showAlert('代码高亮组件加载失败，已切换为纯文本编辑', 'warning');
         }
         return;
     }
@@ -356,9 +344,8 @@ function initMonaco(retry) {
                 monaco.editor.setTheme(e.detail.theme === 'light' ? 'vs' : 'vs-dark');
             }
         });
-        editorHint('代码会自动保存到本机');
     }, function () {
-        editorHint('代码高亮组件加载失败，已使用纯文本编辑（语法检查仍可用）');
+        showAlert('代码高亮组件加载失败，已切换为纯文本编辑', 'warning');
     });
 }
 
@@ -411,7 +398,6 @@ function checkSyntax() {
 
     var btn = document.getElementById('btnCheck');
     btn.disabled = true;
-    editorHint('正在检查语法…');
 
     var body = new URLSearchParams();
     body.append('problem_id', PROBLEM_ID);
@@ -422,7 +408,6 @@ function checkSyntax() {
         .then(function (r) { return r.json(); })
         .then(function (d) {
             btn.disabled = false;
-            editorHint('代码会自动保存到本机');
             if (d.code !== 1) { showAlert(d.msg || '语法检查失败', 'danger'); return; }
 
             var card = document.getElementById('resultCard');
@@ -447,7 +432,6 @@ function checkSyntax() {
         })
         .catch(function () {
             btn.disabled = false;
-            editorHint('代码会自动保存到本机');
             showAlert('网络异常，语法检查失败', 'danger');
         });
 }
