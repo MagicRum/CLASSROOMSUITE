@@ -52,6 +52,11 @@
     border-color: rgba(124, 58, 237, .30);
 }
 .sub-metric.ok b { color: var(--jb-blue-hi); }
+.sub-metric.warn {
+    color: #f43f5e; background: rgba(244, 63, 94, .08);
+    border-color: rgba(244, 63, 94, .30);
+}
+.sub-metric.warn b { color: #f43f5e; }
 .sub-time {
     font-family: "Space Grotesk", monospace; font-size: 11.5px;
     color: var(--jb-text-faint);
@@ -179,6 +184,9 @@
                 <span class="sub-metric">提交<b>{$stu.total}</b></span>
                 <span class="sub-metric ok">通过<b>{$stu.solved}</b>题</span>
                 <span class="sub-metric">AC<b>{$stu.ac_count}</b>次</span>
+                {if isset($studentRisk[$stu['student_id']]) && $studentRisk[$stu['student_id']] >= 2}
+                <span class="sub-metric warn">可疑<b>{$studentRisk[$stu['student_id']]}</b>项</span>
+                {/if}
             </span>
             <span class="sub-time">{$stu.last_time}</span>
             <span class="sub-action">展开 <i class="bi bi-chevron-down"></i></span>
@@ -197,6 +205,7 @@
                         <th width="110">语言</th>
                         <th width="100">状态</th>
                         <th width="70">得分</th>
+                        <th width="90">过程</th>
                         <th width="150">耗时 / 内存</th>
                         <th width="160">提交时间</th>
                         <th width="70">操作</th>
@@ -219,6 +228,14 @@
                             {else /}<span class="badge bg-danger">{$statusMap[$item['status']]}</span>{/if}
                         </td>
                         <td>{$item.score}</td>
+                        <td>
+                            <?php $ev = isset($flags[intval($item['id'])]) ? $flags[intval($item['id'])] : ['level' => 0, 'items' => []]; ?>
+                            <?php if ($ev['level'] > 0) : ?>
+                            <span class="badge bg-danger" title="<?php echo htmlspecialchars(implode(' / ', array_column($ev['items'], 'label'))); ?>"><?php echo $ev['level']; ?> 项</span>
+                            <?php else : ?>
+                            <span class="text-muted small">—</span>
+                            <?php endif; ?>
+                        </td>
                         <td class="sub-id">{$item.time_used} ms / {$item.memory_used} KB</td>
                         <td class="sub-id">{$item.create_time}</td>
                         <td>

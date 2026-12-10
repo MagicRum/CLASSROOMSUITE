@@ -65,8 +65,41 @@
     </div>
 </div>
 
-{if $sub.compile_log != ''}
 <div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>过程证据</span>
+        {if $riskLevel >= 2}
+        <span class="badge bg-danger">可疑 {$riskLevel} 项</span>
+        {elseif $riskLevel == 1 /}
+        <span class="badge bg-warning text-dark">轻微 {$riskLevel} 项</span>
+        {else /}
+        <span class="badge bg-success">无明显异常</span>
+        {/if}
+    </div>
+    <div class="card-body">
+        <div class="row g-3 small">
+            <div class="col-md-3">粘贴 <b>{$sub.paste_count}</b> 次 / {$sub.pasted_chars} 字符</div>
+            <div class="col-md-3">粘贴占比 <b>{:round($pasteRatio * 100)}%</b></div>
+            <div class="col-md-3">有效击键（字符）<b>{$sub.typed_chars}</b></div>
+            <div class="col-md-3">同 IP 账号 <b>{$ipStudents}</b> 个</div>
+            <div class="col-md-3">编辑跨度 <b>{$sub.edit_span}</b> 秒</div>
+            <div class="col-md-3">活跃编辑 <b>{$sub.edit_active}</b> 秒</div>
+            <div class="col-md-3">个人水印
+                {if $sub.watermark_ok == 1}<span class="badge bg-success">保留</span>
+                {else /}<span class="badge bg-danger">缺失</span>{/if}
+            </div>
+            <div class="col-md-9">UA：<span class="text-muted">{$sub.ua|htmlentities}</span></div>
+            <div class="col-md-10">会话：<span class="text-muted">{$sub.session_token|htmlentities}</span></div>
+        </div>
+        {if $flags}
+        <div class="mt-2">
+            {volist name="flags" id="f"}<span class="badge bg-danger me-1">{$f.label}</span>{/volist}
+        </div>
+        {/if}
+    </div>
+</div>
+
+{if $sub.compile_log != ''}<div class="card mb-3">
     <div class="card-header">编译 / 运行日志</div>
     <div class="card-body">
         <pre class="oj-code mb-0">{$sub.compile_log|htmlentities}</pre>

@@ -6,6 +6,7 @@
 namespace app\controller\admin;
 
 use app\service\JudgeService;
+use app\service\OjForensics;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -15,6 +16,7 @@ class OjSubmit extends Base
 {
     public function index()
     {
+        OjForensics::ensureSchema();
         $classId = intval(input('class_id', 0));
         $problemId = intval(input('problem_id', 0));
         $language = trim(input('language', ''));
@@ -61,6 +63,24 @@ class OjSubmit extends Base
             $classMap[intval($c['id'])] = $c['class_name'];
         }
 
+        // 过程证据：逐条计算可疑度，并汇总到学生
+        $ips = [];
+        foreach ($grouped as $rows) {
+            foreach ($rows as $row) {
+                $ips[] = (string) ($row['ip'] ?? '');
+            }
+        }
+        $ipShare = OjForensics::ipShareMap($ips);
+        $flags = [];
+        $studentRisk = [];
+        foreach ($grouped as $sid => $rows) {
+            foreach ($rows as $row) {
+                $result = OjForensics::evaluate($row, isset($ipShare[(string) ($row['ip'] ?? '')]));
+                $flags[intval($row['id'])] = $result;
+                $studentRisk[intval($sid)] = max($studentRisk[intval($sid)] ?? 0, $result['level']);
+            }
+        }
+
         return view('admin/oj/submission/index', [
             'list'        => $list,
             'problems'    => Db::name('oj_problems')->field('id,title')->order('id', 'desc')->select(),
@@ -70,6 +90,8 @@ class OjSubmit extends Base
             'languageMap' => JudgeService::$languages,
             'statusMap'   => JudgeService::$statusMap,
             'grouped'     => $grouped,
+            'flags'       => $flags,
+            'studentRisk' => $studentRisk,
             'class_id'    => $classId,
             'problem_id'  => $problemId,
             'language'    => $language,
@@ -116,6 +138,7 @@ class OjSubmit extends Base
 
     public function detail()
     {
+        OjForensics::ensureSchema();
         $id = intval(input('id', 0));
         $sub = Db::name('oj_submissions')->where('id', $id)->find();
         if (!$sub) {
@@ -124,12 +147,19 @@ class OjSubmit extends Base
         $problem = Db::name('oj_problems')->where('id', $sub['problem_id'])->find();
         $cases = $sub['result_json'] ? json_decode($sub['result_json'], true) : [];
 
+        $ipShare = OjForensics::ipShareMap([(string) ($sub['ip'] ?? '')]);
+        $evaluation = OjForensics::evaluate($sub, isset($ipShare[(string) ($sub['ip'] ?? '')]));
+
         return view('admin/oj/submission/detail', [
             'sub'         => $sub,
             'problem'     => $problem,
             'cases'       => is_array($cases) ? $cases : [],
             'languageMap' => JudgeService::$languages,
             'statusMap'   => JudgeService::$statusMap,
+            'flags'       => $evaluation['items'],
+            'riskLevel'   => $evaluation['level'],
+            'pasteRatio'  => OjForensics::pasteRatio($sub),
+            'ipStudents'  => intval($ipShare[(string) ($sub['ip'] ?? '')] ?? 0),
         ]);
     }
 

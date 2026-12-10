@@ -287,6 +287,25 @@ var pollTimer = null;
 var pollCount = 0;
 var pollSeq = 0;
 
+// 过程证据：粘贴与击键统计，仅记录不拦截
+var editTrack = { pasteCount: 0, pastedChars: 0, typedChars: 0, firstAt: 0, lastAt: 0, activeMs: 0 };
+function markEdit() {
+    var now = Date.now();
+    if (!editTrack.firstAt) editTrack.firstAt = now;
+    if (editTrack.lastAt && now - editTrack.lastAt < 10000) editTrack.activeMs += now - editTrack.lastAt;
+    editTrack.lastAt = now;
+}
+function resetEditTrack() {
+    editTrack = { pasteCount: 0, pastedChars: 0, typedChars: 0, firstAt: 0, lastAt: 0, activeMs: 0 };
+}
+document.addEventListener('paste', function (e) {
+    var text = '';
+    try { text = (e.clipboardData ? e.clipboardData.getData('text') : '') || ''; } catch (err) {}
+    editTrack.pasteCount++;
+    editTrack.pastedChars += text.length;
+    markEdit();
+}, true);
+
 function fallbackEl() { return document.getElementById('codeFallback'); }
 
 function getCode() {
@@ -341,6 +360,12 @@ function initMonaco(retry) {
             clearTimeout(monacoEditor._saveTimer);
             monacoEditor._saveTimer = setTimeout(saveCode, 800);
         });
+        if (monacoEditor.onDidType) {
+            monacoEditor.onDidType(function (text) {
+                editTrack.typedChars += (text || '').length;
+                markEdit();
+            });
+        }
         document.addEventListener('themechange', function (e) {
             if (monacoEditor) {
                 monaco.editor.setTheme(e.detail.theme === 'light' ? 'vs' : 'vs-dark');
@@ -509,6 +534,11 @@ function submitCode(isTest) {
     body.append('problem_id', PROBLEM_ID);
     body.append('language', lang);
     body.append('code', code);
+    body.append('paste_count', editTrack.pasteCount);
+    body.append('pasted_chars', editTrack.pastedChars);
+    body.append('typed_chars', editTrack.typedChars);
+    body.append('edit_span', editTrack.firstAt ? Math.round((Date.now() - editTrack.firstAt) / 1000) : 0);
+    body.append('edit_active', Math.round(editTrack.activeMs / 1000));
 
     fetch(isTest ? '/oj/run' : '/oj/submit', { method: 'POST', body: body })
         .then(function (r) { return r.json(); })
@@ -520,6 +550,7 @@ function submitCode(isTest) {
                 return;
             }
             showAlert(isTest ? '已提交样例自测' : '已提交评测', 'success');
+            resetEditTrack();
             startPolling(d.data.id, isTest);
         })
         .catch(function () {
@@ -678,7 +709,13 @@ document.addEventListener('DOMContentLoaded', function () {
     currentLang = select.value;
     loadCode(currentLang);
     select.addEventListener('change', function () { switchLang(this.value); });
-    fallbackEl().addEventListener('input', function () {
+    fallbackEl().addEventListener('input', function (e) {
+        if (!monacoEditor) {
+            if (e.inputType !== 'insertFromPaste' && e.data) {
+                editTrack.typedChars += e.data.length;
+            }
+            markEdit();
+        }
         clearTimeout(fallbackEl()._saveTimer);
         fallbackEl()._saveTimer = setTimeout(saveCode, 800);
     });

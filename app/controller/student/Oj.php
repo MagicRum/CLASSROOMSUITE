@@ -6,6 +6,7 @@
 namespace app\controller\student;
 
 use app\service\JudgeService;
+use app\service\OjForensics;
 use think\facade\Db;
 
 class Oj
@@ -91,6 +92,7 @@ class Oj
      */
     public function problem()
     {
+        OjForensics::ensureSchema();
         $id = intval(input('id', 0));
         $isPractice = strtolower(trim(request()->pathinfo(), '/')) === 'practice/problem';
         $problemQuery = Db::name('oj_problems')->where('id', $id)->where('is_public', 1);
@@ -150,6 +152,18 @@ class Oj
                 ->where('is_test', 0)
                 ->count();
             $passCode = JudgeService::passCodeFor($student['id'], $id);
+        }
+
+        // 个人水印：仅在该学生模板中插入，用于识别整段替换
+        if (
+            !empty($student['id'])
+            && trim((string) ($problem['code_template'] ?? '')) !== ''
+            && intval($problem['watermark'] ?? 1) === 1
+        ) {
+            $watermark = OjForensics::watermarkComment($student['id'], $id);
+            if ($watermark !== '') {
+                $problem['code_template'] = $watermark . "\n" . (string) $problem['code_template'];
+            }
         }
 
         return view('student/oj/problem', [
@@ -213,6 +227,7 @@ class Oj
 
     protected function createSubmission($isTest)
     {
+        OjForensics::ensureSchema();
         $student = $this->student();
         if (empty($student['id'])) {
             return json(['code' => 401, 'msg' => '请先登录']);
@@ -251,6 +266,13 @@ class Oj
             }
         }
 
+        // 过程证据：粘贴/击键统计、编辑时长、UA、会话、个人水印
+        $watermarkEnabled = trim((string) ($problem['code_template'] ?? '')) !== ''
+            && intval($problem['watermark'] ?? 1) === 1;
+        $watermarkOk = $watermarkEnabled
+            ? (OjForensics::hasWatermark($code, $student['id'], $problemId) ? 1 : 0)
+            : 1;
+
         $id = Db::name('oj_submissions')->insertGetId([
             'problem_id'   => $problemId,
             'student_id'   => intval($student['id']),
@@ -262,6 +284,14 @@ class Oj
             'status'       => 'pending',
             'is_test'      => $isTest,
             'ip'           => request()->ip(),
+            'paste_count'  => max(0, min(100000, intval(input('post.paste_count', 0)))),
+            'pasted_chars' => max(0, min(1000000, intval(input('post.pasted_chars', 0)))),
+            'typed_chars'  => max(0, min(1000000, intval(input('post.typed_chars', 0)))),
+            'edit_span'    => max(0, min(86400, intval(input('post.edit_span', 0)))),
+            'edit_active'  => max(0, min(86400, intval(input('post.edit_active', 0)))),
+            'watermark_ok' => $watermarkOk,
+            'ua'           => substr((string) request()->header('user-agent', ''), 0, 255),
+            'session_token' => substr((string) session_id(), 0, 64),
             'create_time'  => date('Y-m-d H:i:s'),
         ]);
 
