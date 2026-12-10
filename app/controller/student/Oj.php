@@ -291,7 +291,7 @@ class Oj
             'edit_active'  => max(0, min(86400, intval(input('post.edit_active', 0)))),
             'watermark_ok' => $watermarkOk,
             'ua'           => substr((string) request()->header('user-agent', ''), 0, 255),
-            'session_token' => substr((string) session_id(), 0, 64),
+            'session_token' => substr((string) \think\facade\Session::getId(), 0, 64),
             'create_time'  => date('Y-m-d H:i:s'),
         ]);
 
